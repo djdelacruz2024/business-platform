@@ -1,0 +1,9 @@
+{
+  "name": "business-platform",
+  "private": true,
+  "description": "AI-powered website creation and business management platform for small business owners.",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=24"
+  }
+}
