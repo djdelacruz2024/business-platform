@@ -26,9 +26,12 @@ Others as needed: [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md), [docs/ROADMAP.md
 git diff --check
 pnpm --filter @business-platform/web lint
 pnpm --filter @business-platform/web typecheck
-```
 
-Backend checks are added in Task 3.
+# from apps/api
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+```
 
 ## Version notes
 

@@ -8,8 +8,9 @@
 
 - **Phase:** 1, Foundation
 - **Frontend (`apps/web`):** a Next.js 16 app with a placeholder homepage. Lint and typecheck pass.
-- **Backend (`apps/api`):** an empty Python 3.12 uv project with no dependencies and no application code.
-- **Not set up yet:** Supabase, authentication, AI, deployment, tests, CI. See the summary at the end of [ARCHITECTURE.md](ARCHITECTURE.md#not-yet-implemented-summary).
+- **Backend (`apps/api`):** a FastAPI app with `GET /health` and CORS for the frontend. Tests (pytest) and Ruff pass.
+- **Frontend and backend are not connected yet.** The frontend doesn't call the API.
+- **Not set up yet:** Supabase, authentication, AI, deployment, CI, frontend tests. See the summary at the end of [ARCHITECTURE.md](ARCHITECTURE.md#not-yet-implemented-summary).
 
 ## Completed tasks
 
@@ -17,19 +18,19 @@
 |---|---|---|
 | 1 | Initialize the project monorepo | `7e02042` chore: initialize project monorepo · `6831bfd` chore: enforce LF line endings |
 | 2 | Initialize the Next.js frontend | `0c5a9a6` feat(web): initialize Next.js frontend |
+| — | Project documentation and AI assistant guide | `37c9dde` docs: add project documentation and AI assistant guide |
+| 3 | Initialize the FastAPI backend | feat(api): initialize FastAPI backend (see `git log`) |
 
-## Next task: Task 3, FastAPI backend initialization
+## Next task: not yet chosen
 
-**Status: NOT STARTED. NOT YET APPROVED TO BEGIN.**
+**No task is approved right now.** Don't start any new work until the next task is explicitly approved.
 
-> **Do not begin Task 3 until you are separately and explicitly told to start it.** Reading this document is not that instruction. Make no changes to `apps/api`, add no Python dependencies and create no backend code until then.
-
-When Task 3 is approved, its own instructions will set the scope. Until then, these points are background only and not a specification:
-- The backend lives in `apps/api` and is managed with uv. Python 3.12 is already pinned.
-- The scope of Task 3 is backend *initialization*. It is not Supabase, auth or AI integration, which are later tasks in [ROADMAP.md](ROADMAP.md).
-- Follow [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md). Any dependency added needs approval and has to be listed in the report.
+Candidates from [ROADMAP.md](ROADMAP.md), all still proposals:
+- **P4, testing and CI baseline:** run the existing checks for both apps automatically on GitHub.
+- **P1, Supabase setup:** the project, plus how database migrations are handled.
 
 ## Open items
 
-- Backend hosting target: not chosen (see [ARCHITECTURE.md](ARCHITECTURE.md#deployment)).
+- Container-host provider for the backend (Render, Railway or Fly.io): to be chosen at deployment (see [DECISIONS.md](DECISIONS.md), D-012).
 - ESLint 10 peer warnings: expected, being monitored (see [DECISIONS.md](DECISIONS.md#eslint-10-peer-dependency-warnings)).
+- Starlette's `httpx` deprecation warning in tests: switching to `httpx2` needs approval (see [DECISIONS.md](DECISIONS.md#starlette-test-client-prefers-httpx2)).

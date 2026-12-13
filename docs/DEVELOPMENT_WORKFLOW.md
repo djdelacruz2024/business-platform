@@ -26,11 +26,13 @@ A task is not finished until its checks pass, and the report says which checks r
 | Frontend | Lint | `pnpm --filter @business-platform/web lint` |
 | Frontend | Typecheck | `pnpm --filter @business-platform/web typecheck` |
 | Frontend | Production build, when the change affects build output | `pnpm --filter @business-platform/web build` |
-| Backend | Defined in Task 3 | — |
+| Backend | Tests | `cd apps/api && uv run pytest` |
+| Backend | Lint | `cd apps/api && uv run ruff check .` |
+| Backend | Formatting | `cd apps/api && uv run ruff format --check .` |
 | Whitespace | No whitespace errors in the change | `git diff --check` |
 
 Rules:
-- New behaviour comes with tests once a test framework exists for that app. No test framework exists yet for either app.
+- New backend behaviour comes with pytest tests. The frontend has no test framework yet, and adding one needs approval.
 - Don't skip, disable or loosen a failing check to make it pass. Report it instead.
 - Report failures with their output.
 

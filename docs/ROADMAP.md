@@ -12,7 +12,7 @@ Goal: a working skeleton of every layer, with no product features yet.
 |---|---|---|---|
 | 1 | Initialize the monorepo (pnpm workspace, uv backend project, editor and Git config, root README) | **Done** | `7e02042`, plus `6831bfd` (LF line endings) |
 | 2 | Initialize the Next.js frontend in `apps/web` | **Done** | `0c5a9a6` |
-| 3 | Initialize the FastAPI backend in `apps/api` | **Next**. Not started | — |
+| 3 | Initialize the FastAPI backend in `apps/api` | **Done** | `feat(api): initialize FastAPI backend` |
 
 Proposed later Phase 1 tasks (not approved, order not fixed):
 
@@ -22,7 +22,7 @@ Proposed later Phase 1 tasks (not approved, order not fixed):
 | P2 | Add Supabase Auth: owner sign-up and sign-in in the frontend, token verification in the backend | P1, Tasks 2–3 |
 | P3 | First authenticated frontend-to-backend API call | P2 |
 | P4 | Testing and CI baseline (lint, typecheck, backend tests on every push) | Tasks 2–3 |
-| P5 | Choose backend hosting and deploy the frontend (Vercel) and the backend | P3 |
+| P5 | Choose the container-host provider, add a Dockerfile, and deploy the frontend (Vercel) and the backend | P3 |
 
 ## Future product phases
 

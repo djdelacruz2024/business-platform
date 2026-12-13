@@ -20,7 +20,7 @@ Every section below is marked with one of these:
 | Monorepo | pnpm workspace (JS/TS) + uv (Python) | Implemented |
 | Frontend | Next.js 16, React 19, TypeScript (strict) | Implemented (placeholder page) |
 | Styling | Tailwind CSS 4 | Implemented |
-| Backend | Python 3.12, FastAPI | Python project exists; FastAPI not added (Task 3) |
+| Backend | Python 3.12, FastAPI, Uvicorn | Implemented (health check only) |
 | Database | PostgreSQL via Supabase | Approved, not implemented |
 | Authentication | Supabase Auth | Approved, not implemented |
 | File storage | Supabase Storage | Approved, not implemented |
@@ -28,7 +28,7 @@ Every section below is marked with one of these:
 | AI models | OpenAI and Anthropic | Approved, not implemented |
 | Payments | Stripe | Approved for a later phase |
 | Frontend deployment | Vercel | Approved, not implemented |
-| Backend deployment | Not chosen | **Open** |
+| Backend deployment | Container host (Render, Railway or Fly.io) | Approved, not implemented; provider **Open** |
 
 ## Monorepo structure
 
@@ -38,7 +38,7 @@ Every section below is marked with one of these:
 business-platform/
 ├── apps/
 │   ├── web/        # Next.js frontend (@business-platform/web)
-│   └── api/        # Python backend project (uv). FastAPI arrives in Task 3
+│   └── api/        # FastAPI backend (uv)
 ├── packages/       # Shared JS/TS packages. Empty for now
 └── docs/           # Project documentation (this folder)
 ```
@@ -51,7 +51,7 @@ business-platform/
 
 | | Frontend (`apps/web`) | Backend (`apps/api`) |
 |---|---|---|
-| Status | Implemented (placeholder) | Not implemented |
+| Status | Implemented (placeholder) | Implemented (health check only) |
 | Owns | Public business websites, the owner dashboard, all UI | Business logic, the API, AI workflows, server-side integrations |
 | Talks to | The backend API over HTTP; Supabase Auth for sign-in (proposed) | The database, Supabase Storage, AI model providers, later Stripe |
 | Secrets | None beyond public keys | Holds server-side secrets (AI provider keys, database service credentials) |
@@ -107,14 +107,13 @@ Principles (approved direction; details to be designed):
 ## Deployment
 
 - **Frontend:** Vercel. Approved, not implemented. Nothing is deployed yet.
-- **Backend:** **Open.** The hosting target for FastAPI has not been chosen. It affects how the API is packaged, so it should be decided before the first backend deployment.
+- **Backend:** a container host, approved in [DECISIONS.md](DECISIONS.md) (D-012). The specific provider (Render, Railway or Fly.io) is **Open**. No Dockerfile exists yet.
 - **Environments** (preview, staging, production): **Open.**
 
 ## Not yet implemented: summary
 
 All of the following are approved or planned but have **no code or configuration** in the repository:
 
-- FastAPI application (Task 3)
 - Supabase project, database schema and migrations
 - Supabase Auth integration (frontend and backend)
 - Supabase Storage usage
@@ -123,5 +122,6 @@ All of the following are approved or planned but have **no code or configuration
 - Tenant isolation enforcement (application checks, RLS)
 - Vercel deployment and any backend deployment
 - Stripe
-- Automated tests and CI
-- `.env.example` files
+- Frontend tests, and CI for either app
+- Dockerfile and backend deployment
+- A frontend `.env.example` (the backend has one)

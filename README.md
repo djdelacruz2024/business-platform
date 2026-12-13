@@ -2,7 +2,9 @@
 
 An AI-powered website creation and business management platform for small business owners. Owners will be able to generate and publish a website, manage appointments and customers, and eventually hand day-to-day tasks to an AI agent.
 
-> **Status:** Foundation. The frontend is a placeholder page; the backend has no code yet.
+> **Status:** Foundation. The frontend is a placeholder page, and the backend only serves a health check.
+>
+> Project documentation is in [`docs/`](docs/). Start with [`docs/CURRENT_TASK.md`](docs/CURRENT_TASK.md).
 
 ## Repository structure
 
@@ -104,6 +106,42 @@ apps/web/
 ├── next.config.ts      # Next.js configuration
 ├── eslint.config.mjs   # ESLint configuration
 └── tsconfig.json       # TypeScript configuration
+```
+
+## Backend (`apps/api`)
+
+Python project: `business-platform-api`, managed by uv.
+
+| Area | Choice |
+|---|---|
+| Framework | FastAPI |
+| Server | Uvicorn |
+| Configuration | pydantic-settings (environment variables or `apps/api/.env`) |
+| Tests | pytest, plus httpx for FastAPI's test client |
+| Linting and formatting | Ruff |
+
+Run these from `apps/api`:
+
+```bash
+uv sync                                # install dependencies into apps/api/.venv
+uv run uvicorn app.main:app --reload   # dev server at http://localhost:8000 (API docs at /docs)
+uv run pytest                          # tests
+uv run ruff check .                    # lint
+uv run ruff format .                   # format (add --check to only verify)
+```
+
+Key files:
+
+```
+apps/api/
+├── app/
+│   ├── main.py           # Creates the FastAPI app, CORS, routers
+│   ├── config.py         # Settings from environment variables
+│   └── routers/
+│       └── health.py     # GET /health
+├── tests/                # pytest tests
+├── .env.example          # Configuration keys (copy to .env)
+└── pyproject.toml        # Dependencies, Ruff and pytest configuration
 ```
 
 ## Environment variables

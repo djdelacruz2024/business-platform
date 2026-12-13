@@ -76,6 +76,23 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
 - **Decision:** `apps/web/AGENTS.md`, which `next dev` writes, is committed.
 - **Reasoning:** `next dev` writes the file again if it is deleted, so committing it keeps the working tree clean. Its content warns AI assistants that Next.js 16 differs from older versions.
 
+## D-012 · Backend hosting: container host
+
+- **Date:** 2026-12-13 · **Status:** Approved, not implemented
+- **Decision:** The FastAPI backend will run on a container host (Render, Railway or Fly.io) as an always-on server, not on Vercel serverless functions. Which provider is still open, and it will be chosen at deployment (roadmap P5).
+- **Reasoning:** The AI workflows and agent planned for later (LangGraph) may run longer than serverless time limits allow. An always-on server avoids that limit and keeps the backend a standard Uvicorn app. The cost is managing a second service besides Vercel.
+
+## D-013 · Backend structure and tooling
+
+- **Date:** 2026-12-13 (Task 3) · **Status:** Approved, implemented
+- **Decision:**
+  - Runtime: `fastapi`, `uvicorn[standard]`, `pydantic-settings`.
+  - Dev group: `pytest`, `httpx`, `ruff`. Ruff handles both linting and formatting, with rules E, W, F, I, B and UP, line length 100, aimed at Python 3.12.
+  - Code lives in the `app/` package: `main.py` builds the app through `create_app()`, `config.py` holds settings, and `routers/` holds the endpoints. Tests live in `tests/`.
+  - Settings come from environment variables or `apps/api/.env`, and `.env.example` lists the keys. CORS origins are a setting that defaults to `http://localhost:3000`.
+  - Dependencies use the lower-bound ranges (`>=`) that `uv add` writes. Exact versions are locked in `uv.lock`.
+- **Reasoning:** This is the smallest common FastAPI layout. A single tool for linting and formatting keeps setup simple. Building the app through a function and reading configuration from the environment means the same code runs locally, in tests and on any container host.
+
 ---
 
 ## Known compatibility considerations
@@ -94,3 +111,10 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
   `typescript-eslint` 8.75.0 and `eslint-plugin-react-hooks` 7.1.1 do accept ESLint 10.
 - **Effect:** pnpm prints unmet-peer warnings for these packages. As of 2026-12-13, `lint` and `typecheck` both pass with no errors.
 - **Guidance:** Treat these warnings as expected for now. Don't downgrade ESLint or add peer-dependency overrides without approval. If lint starts failing inside one of these plugins, that is the first thing to suspect. Check again when `eslint-config-next` or the plugins are upgraded.
+
+### Starlette test client prefers `httpx2`
+
+- **Installed:** `fastapi` 0.168.0, `starlette` 1.10.0, `httpx` 0.29.0.
+- **The warning:** `uv run pytest` prints `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.`
+- **Effect:** none for now. Tests pass, and the warning comes from FastAPI's `TestClient` import, not from our code.
+- **Guidance:** Switching to `httpx2` is a dependency change and needs approval. Do it before a Starlette release removes `httpx` support. Don't silence the warning in the pytest configuration without approval.
