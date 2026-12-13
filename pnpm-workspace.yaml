@@ -1,3 +1,9 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Explicit build-script decisions: false = blocked.
+# Both packages ship prebuilt binaries.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false

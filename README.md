@@ -2,14 +2,14 @@
 
 An AI-powered website creation and business management platform for small business owners. Owners will be able to generate and publish a website, manage appointments and customers, and eventually hand day-to-day tasks to an AI agent.
 
-> **Status:** Foundation only. No application code yet.
+> **Status:** Foundation. The frontend is a placeholder page; the backend has no code yet.
 
 ## Repository structure
 
 ```
 business-platform/
 ├── apps/
-│   ├── web/              # Next.js frontend: public websites + business dashboard (not yet initialized)
+│   ├── web/              # Next.js frontend: public websites + business dashboard (@business-platform/web)
 │   └── api/              # FastAPI backend: business logic and API endpoints (Python, managed by uv)
 ├── packages/             # Shared JavaScript/TypeScript code, added as needed
 ├── package.json          # Root of the pnpm workspace (private, holds no app code)
@@ -68,6 +68,43 @@ uv sync          # creates apps/api/.venv using Python 3.12
 ```
 
 uv downloads Python 3.12 automatically if it isn't installed.
+
+## Frontend (`apps/web`)
+
+Workspace package: `@business-platform/web`
+
+| Area | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router, `src/` directory) |
+| UI library | React 19 |
+| Language | TypeScript (strict), import alias `@/*` → `src/*` |
+| Styling | Tailwind CSS 4 |
+| Linting | ESLint (flat config, `eslint-config-next`) |
+| Bundler | Turbopack (default for `next dev` and `next build`) |
+
+Run these from the repository root:
+
+```bash
+pnpm --filter @business-platform/web dev        # dev server at http://localhost:3000
+pnpm --filter @business-platform/web build      # production build
+pnpm --filter @business-platform/web start      # serve the production build
+pnpm --filter @business-platform/web lint       # ESLint
+pnpm --filter @business-platform/web typecheck  # generate route types, then tsc --noEmit
+```
+
+Key files:
+
+```
+apps/web/
+├── src/app/
+│   ├── layout.tsx      # Root layout: <html>, fonts, global CSS, default metadata
+│   ├── page.tsx        # Homepage (/)
+│   └── globals.css     # Tailwind import + theme variables
+├── public/             # Static files served from /
+├── next.config.ts      # Next.js configuration
+├── eslint.config.mjs   # ESLint configuration
+└── tsconfig.json       # TypeScript configuration
+```
 
 ## Environment variables
 
