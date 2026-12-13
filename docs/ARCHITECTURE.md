@@ -1,0 +1,127 @@
+# Architecture
+
+How the platform is built. Setup commands and the full stack table are in the [root README](../README.md), so this document covers structure, responsibilities and principles. The reasoning behind each decision is in [DECISIONS.md](DECISIONS.md).
+
+## Status labels
+
+Every section below is marked with one of these:
+
+| Label | Meaning |
+|---|---|
+| **Implemented** | Approved and present in the repository |
+| **Approved, not implemented** | Agreed, but no code or configuration exists yet |
+| **Proposed** | A suggested design. It needs approval before it is built |
+| **Open** | Not decided |
+
+## Technology stack
+
+| Area | Choice | Status |
+|---|---|---|
+| Monorepo | pnpm workspace (JS/TS) + uv (Python) | Implemented |
+| Frontend | Next.js 16, React 19, TypeScript (strict) | Implemented (placeholder page) |
+| Styling | Tailwind CSS 4 | Implemented |
+| Backend | Python 3.12, FastAPI | Python project exists; FastAPI not added (Task 3) |
+| Database | PostgreSQL via Supabase | Approved, not implemented |
+| Authentication | Supabase Auth | Approved, not implemented |
+| File storage | Supabase Storage | Approved, not implemented |
+| AI orchestration | LangGraph | Approved, not implemented |
+| AI models | OpenAI and Anthropic | Approved, not implemented |
+| Payments | Stripe | Approved for a later phase |
+| Frontend deployment | Vercel | Approved, not implemented |
+| Backend deployment | Not chosen | **Open** |
+
+## Monorepo structure
+
+**Implemented.**
+
+```
+business-platform/
+├── apps/
+│   ├── web/        # Next.js frontend (@business-platform/web)
+│   └── api/        # Python backend project (uv). FastAPI arrives in Task 3
+├── packages/       # Shared JS/TS packages. Empty for now
+└── docs/           # Project documentation (this folder)
+```
+
+- The JavaScript side (`apps/web`, `packages/*`) is one pnpm workspace with one lockfile, `pnpm-lock.yaml`.
+- The Python side (`apps/api`) is independent. It has its own `pyproject.toml`, `uv.lock`, `.python-version` and `.venv`. It has no `package.json`, so pnpm ignores it.
+- The frontend and backend share no code or dependencies, and talk to each other only over HTTP.
+
+## Frontend and backend responsibilities
+
+| | Frontend (`apps/web`) | Backend (`apps/api`) |
+|---|---|---|
+| Status | Implemented (placeholder) | Not implemented |
+| Owns | Public business websites, the owner dashboard, all UI | Business logic, the API, AI workflows, server-side integrations |
+| Talks to | The backend API over HTTP; Supabase Auth for sign-in (proposed) | The database, Supabase Storage, AI model providers, later Stripe |
+| Secrets | None beyond public keys | Holds server-side secrets (AI provider keys, database service credentials) |
+
+**Proposed**, to be confirmed during Tasks 3 and onward:
+- Business logic and AI calls live in the backend, not in Next.js server code. The frontend renders pages and calls the API.
+- AI provider API keys are only ever used by the backend.
+- The API is versioned under a prefix such as `/api/v1`.
+
+## Database and authentication
+
+**Approved, not implemented.** No Supabase project, schema, migrations or client code exist in the repository yet.
+
+- **Database:** PostgreSQL hosted by Supabase.
+- **Authentication:** Supabase Auth handles sign-up, sign-in and sessions for business owners.
+- **Storage:** Supabase Storage holds uploaded files, such as images for generated websites.
+
+**Proposed** design (not approved):
+- The frontend signs users in with Supabase Auth and sends the resulting access token (a JWT) to the backend with each request.
+- The backend verifies that token on every request and decides what the user can access.
+- Schema changes are managed through versioned migration files kept in the repository. The tool is still to be chosen.
+
+**Open:**
+- Whether the frontend ever reads the database directly through Supabase, or always goes through the backend.
+- Whether customers who book appointments have accounts.
+- The migration tool and where the migrations live.
+
+## Security and tenant isolation
+
+The platform is multi-tenant: many businesses share one system. Each business is a **tenant**. These principles are **approved as principles**. How they are enforced is still to be built.
+
+1. **Every tenant-owned record belongs to exactly one business.** Tables holding business data carry the owning business's identifier.
+2. **Access is checked on the server.** The backend works out which business a request may act on from the verified user, never from an ID sent by the client alone.
+3. **Defence in depth.** Isolation is enforced in application code and, where Supabase is used, by PostgreSQL Row Level Security (RLS) policies. The RLS part is **proposed**.
+4. **Least privilege for secrets.** Service-role keys and AI provider keys stay server-side and never reach the browser. `.env` files are git-ignored, and each app ships a `.env.example` with keys but no values.
+5. **AI is tenant-scoped.** Any AI workflow or agent receives only the data of the business it works for. One business's data is never used in another business's prompts.
+6. **Public vs private.** Published website content is public by design. Everything else (customers, bookings, drafts) is private to its business.
+
+## AI architecture principles
+
+**Approved stack, not implemented.** No AI code or dependencies exist yet.
+
+- **Orchestration:** LangGraph, running in the Python backend.
+- **Models:** OpenAI and Anthropic, both used. Which model serves which task is still **open**.
+
+Principles (approved direction; details to be designed):
+- **The backend makes all model calls.** The frontend never calls AI providers directly.
+- **Swappable providers.** Model choice sits behind a small internal interface, so a workflow can change provider or model without being rewritten.
+- **A human approves consequential actions.** Generated websites need explicit publishing, and agent actions with real-world effects need approval unless the owner has delegated them. See [PRODUCT_SPEC.md](PRODUCT_SPEC.md).
+- **Auditability.** Agent actions are logged where the owner can review them.
+- **Tenant scoping.** See principle 5 under security.
+
+## Deployment
+
+- **Frontend:** Vercel. Approved, not implemented. Nothing is deployed yet.
+- **Backend:** **Open.** The hosting target for FastAPI has not been chosen. It affects how the API is packaged, so it should be decided before the first backend deployment.
+- **Environments** (preview, staging, production): **Open.**
+
+## Not yet implemented: summary
+
+All of the following are approved or planned but have **no code or configuration** in the repository:
+
+- FastAPI application (Task 3)
+- Supabase project, database schema and migrations
+- Supabase Auth integration (frontend and backend)
+- Supabase Storage usage
+- LangGraph and any OpenAI/Anthropic integration
+- Frontend-to-backend API calls
+- Tenant isolation enforcement (application checks, RLS)
+- Vercel deployment and any backend deployment
+- Stripe
+- Automated tests and CI
+- `.env.example` files
