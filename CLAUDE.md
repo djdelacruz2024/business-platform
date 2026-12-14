@@ -13,7 +13,8 @@ Others as needed: [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md), [docs/ROADMAP.md
 ## Rules that always apply
 
 - Work one numbered task at a time, and stay inside its scope.
-- **Never commit or push without explicit approval** for that specific commit or push.
+- Every change goes through a pull request: task branch → PR → green CI → squash merge. Never push to `main`. See "Branches, pull requests and approval" in DEVELOPMENT_WORKFLOW.md.
+- **Never commit, push, open a PR or merge without explicit approval** for that specific step. Approving a PR doesn't approve merging it.
 - Never add, remove or upgrade dependencies, or change architecture, without approval. See the list in DEVELOPMENT_WORKFLOW.md.
 - Don't invent requirements or implementation details. Ask, or state the assumption.
 - If the repository and the docs disagree, stop and report it.

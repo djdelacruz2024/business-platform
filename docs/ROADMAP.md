@@ -13,7 +13,7 @@ Goal: a working skeleton of every layer, with no product features yet.
 | 1 | Initialize the monorepo (pnpm workspace, uv backend project, editor and Git config, root README) | **Done** | `7e02042`, plus `6831bfd` (LF line endings) |
 | 2 | Initialize the Next.js frontend in `apps/web` | **Done** | `0c5a9a6` |
 | 3 | Initialize the FastAPI backend in `apps/api` | **Done** | `4e05ee9` |
-| P4 | Testing and CI baseline (GitHub Actions runs the checks for both apps) | **Done** | `ci: add GitHub Actions workflow` |
+| P4 | Testing and CI baseline (GitHub Actions runs the checks for both apps) | **Done** | `a18e209`, `feb3f56`, `022f9bb` |
 
 Proposed later Phase 1 tasks (not approved, order not fixed):
 
