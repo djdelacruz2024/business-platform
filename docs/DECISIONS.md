@@ -104,6 +104,21 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
   - Toolchain versions come from the repository: Node 24, pnpm from `packageManager`, and Python from `apps/api/.python-version`.
 - **Reasoning:** Every change gets the same checks no matter who made it or whether they ran the checks locally. That supports D-001 and working across different AI assistants. The build step catches errors that lint and typecheck miss. Frozen and locked installs catch lockfiles that weren't committed. A frontend test framework is left out until there is frontend behaviour worth testing.
 
+## D-015 · Public repository, branch protection and pull-request workflow
+
+- **Date:** 2026-12-14 · **Status:** Approved, implemented
+- **Decision:**
+  - The GitHub repository is **public**.
+  - `main` is protected. Both CI jobs must pass and the branch must be up to date before merging. Force pushes and deleting `main` are blocked. The rules don't yet apply to administrators ("include administrators" is off).
+  - All changes go through pull requests: task branch → PR → green CI → squash merge. Committing, pushing, opening a PR and merging each need their own approval.
+- **Reasoning:**
+  - For now this is a portfolio project, and a public repository lets reviewers see the code, the docs and the history.
+  - Public repositories get branch protection and unlimited GitHub Actions minutes on the free plan.
+  - Pull requests make CI a gate rather than an after-the-fact report.
+  - Squash merging leaves one clean commit per task on `main`, and each PR keeps that task's full report.
+  - Admin enforcement stays off until the PR workflow has been used successfully, so the owner isn't locked out by a misconfigured check. Turning it on is a follow-up.
+- **Before the repository went public:** every commit was scanned for secrets and none were found. Commit author emails are visible publicly.
+
 ---
 
 ## Known compatibility considerations
