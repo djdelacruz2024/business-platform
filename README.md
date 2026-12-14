@@ -1,5 +1,7 @@
 # Business Platform
 
+[![CI](https://github.com/djdelacruz2024/business-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/djdelacruz2024/business-platform/actions/workflows/ci.yml)
+
 An AI-powered website creation and business management platform for small business owners. Owners will be able to generate and publish a website, manage appointments and customers, and eventually hand day-to-day tasks to an AI agent.
 
 > **Status:** Foundation. The frontend is a placeholder page, and the backend only serves a health check.

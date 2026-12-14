@@ -93,6 +93,17 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
   - Dependencies use the lower-bound ranges (`>=`) that `uv add` writes. Exact versions are locked in `uv.lock`.
 - **Reasoning:** This is the smallest common FastAPI layout. A single tool for linting and formatting keeps setup simple. Building the app through a function and reading configuration from the environment means the same code runs locally, in tests and on any container host.
 
+## D-014 · Continuous integration with GitHub Actions
+
+- **Date:** 2026-12-14 (P4) · **Status:** Approved, implemented
+- **Decision:** One workflow, `.github/workflows/ci.yml`, runs on pushes to `main` and on all pull requests. It has two parallel jobs on `ubuntu-latest`:
+  - **Frontend:** install with a frozen lockfile, then lint, typecheck and build.
+  - **Backend:** `uv sync --locked`, then pytest, `ruff check` and `ruff format --check`.
+  - Only official actions are used, pinned to major versions: `actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `astral-sh/setup-uv@v10`.
+  - The workflow token is read-only. A newer push cancels an older run of the same branch.
+  - Toolchain versions come from the repository: Node 24, pnpm from `packageManager`, and Python from `apps/api/.python-version`.
+- **Reasoning:** Every change gets the same checks no matter who made it or whether they ran the checks locally. That supports D-001 and working across different AI assistants. The build step catches errors that lint and typecheck miss. Frozen and locked installs catch lockfiles that weren't committed. A frontend test framework is left out until there is frontend behaviour worth testing.
+
 ---
 
 ## Known compatibility considerations

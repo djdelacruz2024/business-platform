@@ -26,6 +26,7 @@ Others as needed: [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md), [docs/ROADMAP.md
 git diff --check
 pnpm --filter @business-platform/web lint
 pnpm --filter @business-platform/web typecheck
+pnpm --filter @business-platform/web build
 
 # from apps/api
 uv run pytest

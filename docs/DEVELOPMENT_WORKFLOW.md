@@ -25,7 +25,7 @@ A task is not finished until its checks pass, and the report says which checks r
 |---|---|---|
 | Frontend | Lint | `pnpm --filter @business-platform/web lint` |
 | Frontend | Typecheck | `pnpm --filter @business-platform/web typecheck` |
-| Frontend | Production build, when the change affects build output | `pnpm --filter @business-platform/web build` |
+| Frontend | Production build | `pnpm --filter @business-platform/web build` |
 | Backend | Tests | `cd apps/api && uv run pytest` |
 | Backend | Lint | `cd apps/api && uv run ruff check .` |
 | Backend | Formatting | `cd apps/api && uv run ruff format --check .` |
@@ -35,6 +35,20 @@ Rules:
 - New backend behaviour comes with pytest tests. The frontend has no test framework yet, and adding one needs approval.
 - Don't skip, disable or loosen a failing check to make it pass. Report it instead.
 - Report failures with their output.
+
+## Continuous integration (CI)
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every push to `main` and every pull request. It runs two jobs in parallel:
+
+| Job | Steps |
+|---|---|
+| Frontend | `pnpm install --frozen-lockfile` → lint → typecheck → build |
+| Backend | `uv sync --locked` → pytest → `ruff check` → `ruff format --check` |
+
+- Both install steps fail if a lockfile is out of date. Always commit `pnpm-lock.yaml` and `apps/api/uv.lock` with the dependency change that produced them.
+- Run the checks locally before asking for approval to commit. CI is a safety net, not a replacement.
+- After a push, check the result (`gh run list --limit 1`, then `gh run view <id>`). A red run on `main` is fixed before any new task starts.
+- Changing the workflow (new jobs, new actions, different versions) is a tooling decision and needs approval.
 
 ## Code review requirements
 

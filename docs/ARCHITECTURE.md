@@ -122,6 +122,6 @@ All of the following are approved or planned but have **no code or configuration
 - Tenant isolation enforcement (application checks, RLS)
 - Vercel deployment and any backend deployment
 - Stripe
-- Frontend tests, and CI for either app
+- Frontend tests (CI exists and runs the current checks for both apps)
 - Dockerfile and backend deployment
 - A frontend `.env.example` (the backend has one)
