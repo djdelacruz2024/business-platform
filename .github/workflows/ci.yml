@@ -57,7 +57,8 @@ jobs:
         with:
           working-directory: apps/api
           enable-cache: true
-          cache-dependency-glob: apps/api/uv.lock
+          # Resolved relative to working-directory above.
+          cache-dependency-glob: uv.lock
 
       - name: Install dependencies
         run: uv sync --locked
