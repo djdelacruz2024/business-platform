@@ -21,7 +21,7 @@ Every section below is marked with one of these:
 | Frontend | Next.js 16, React 19, TypeScript (strict) | Implemented (placeholder page) |
 | Styling | Tailwind CSS 4 | Implemented |
 | Backend | Python 3.12, FastAPI, Uvicorn | Implemented (health check only) |
-| Database | PostgreSQL via Supabase | Approved, not implemented |
+| Database | PostgreSQL via Supabase | Project and migration tooling set up. No tables yet ([DATABASE.md](DATABASE.md)) |
 | Authentication | Supabase Auth | Approved, not implemented |
 | File storage | Supabase Storage | Approved, not implemented |
 | AI orchestration | LangGraph | Approved, not implemented |
@@ -63,7 +63,7 @@ business-platform/
 
 ## Database and authentication
 
-**Approved, not implemented.** No Supabase project, schema, migrations or client code exist in the repository yet.
+**Partly implemented.** A hosted Supabase project (`business-platform-dev`) exists and is linked to the repository. Migrations are managed with the Supabase CLI ([DATABASE.md](DATABASE.md), D-016). There's no schema, no auth integration and no client code yet.
 
 - **Database:** PostgreSQL hosted by Supabase.
 - **Authentication:** Supabase Auth handles sign-up, sign-in and sessions for business owners.
@@ -72,12 +72,11 @@ business-platform/
 **Proposed** design (not approved):
 - The frontend signs users in with Supabase Auth and sends the resulting access token (a JWT) to the backend with each request.
 - The backend verifies that token on every request and decides what the user can access.
-- Schema changes are managed through versioned migration files kept in the repository. The tool is still to be chosen.
+- Schema changes are managed through versioned SQL migration files in `supabase/migrations/`, using the Supabase CLI. **Approved (D-016).**
 
 **Open:**
 - Whether the frontend ever reads the database directly through Supabase, or always goes through the backend.
 - Whether customers who book appointments have accounts.
-- The migration tool and where the migrations live.
 
 ## Security and tenant isolation
 
@@ -114,7 +113,7 @@ Principles (approved direction; details to be designed):
 
 All of the following are approved or planned but have **no code or configuration** in the repository:
 
-- Supabase project, database schema and migrations
+- Database schema (the Supabase project and migration tooling exist)
 - Supabase Auth integration (frontend and backend)
 - Supabase Storage usage
 - LangGraph and any OpenAI/Anthropic integration

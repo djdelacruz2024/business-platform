@@ -16,6 +16,8 @@ business-platform/
 │   ├── web/              # Next.js frontend: public websites + business dashboard (@business-platform/web)
 │   └── api/              # FastAPI backend: business logic and API endpoints (Python, managed by uv)
 ├── packages/             # Shared JavaScript/TypeScript code, added as needed
+├── supabase/             # Supabase CLI config and database migrations
+├── docs/                 # Project documentation
 ├── package.json          # Root of the pnpm workspace (private, holds no app code)
 ├── pnpm-workspace.yaml   # Tells pnpm which folders are workspace packages
 ├── .editorconfig         # Shared formatting rules for all editors
@@ -144,6 +146,16 @@ apps/api/
 ├── tests/                # pytest tests
 ├── .env.example          # Configuration keys (copy to .env)
 └── pyproject.toml        # Dependencies, Ruff and pytest configuration
+```
+
+## Database (`supabase/`)
+
+The database is a hosted Supabase project, and schema changes are SQL migrations managed with the Supabase CLI (a root dev dependency). Setup, linking and the migration workflow are in [`docs/DATABASE.md`](docs/DATABASE.md).
+
+```bash
+pnpm exec supabase migration new <name>          # create a migration file
+pnpm exec supabase db push --remote --dry-run    # preview what would be applied to the hosted project
+pnpm exec supabase migration list --remote       # compare local and applied migrations
 ```
 
 ## Environment variables
