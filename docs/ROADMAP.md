@@ -14,12 +14,12 @@ Goal: a working skeleton of every layer, with no product features yet.
 | 2 | Initialize the Next.js frontend in `apps/web` | **Done** | `0c5a9a6` |
 | 3 | Initialize the FastAPI backend in `apps/api` | **Done** | `4e05ee9` |
 | P4 | Testing and CI baseline (GitHub Actions runs the checks for both apps) | **Done** | `a18e209`, `feb3f56`, `022f9bb` |
+| P1 | Supabase project and database migration tooling | **Done** | `chore: set up Supabase project and migrations` (PR) |
 
 Proposed later Phase 1 tasks (not approved, order not fixed):
 
 | # | Task | Depends on |
 |---|---|---|
-| P1 | Set up the Supabase project and the database migration approach | Task 3 |
 | P2 | Add Supabase Auth: owner sign-up and sign-in in the frontend, token verification in the backend | P1, Tasks 2–3 |
 | P3 | First authenticated frontend-to-backend API call | P2 |
 | P5 | Choose the container-host provider, add a Dockerfile, and deploy the frontend (Vercel) and the backend | P3 |

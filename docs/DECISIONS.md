@@ -119,6 +119,28 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
   - Admin enforcement stays off until the PR workflow has been used successfully, so the owner isn't locked out by a misconfigured check. Turning it on is a follow-up.
 - **Before the repository went public:** every commit was scanned for secrets and none were found. Commit author emails are visible publicly.
 
+## D-016 · Supabase project and migrations with the Supabase CLI
+
+- **Date:** 2026-12-15 (P1) · **Status:** Approved, implemented
+- **Decision:**
+  - One hosted Supabase project, `business-platform-dev` (ref `tjwnkuhpxgrhdxszfesp`, free plan), linked to the repository.
+  - The Supabase CLI (`supabase` 3.6.0, pinned exactly as a root dev dependency) manages schema changes as plain SQL migrations in `supabase/migrations/`. Configuration lives in `supabase/config.jsonc`.
+  - No local database: the machine has no Docker, so commands target the hosted project with `--remote`.
+  - Migrations are applied by hand with `db push --remote` after review, and need explicit approval. Supabase's GitHub integration isn't connected, and CI doesn't apply migrations.
+  - The project's Data API is enabled (the Supabase default), and every table in `public` must have row-level security turned on.
+  - Process: [DATABASE.md](DATABASE.md).
+- **Reasoning:**
+  - The Supabase CLI is the native tool for Supabase. It handles row-level security policies, functions and Auth-related SQL directly, and it needs no Python ORM or extra library.
+  - The CLI installs through prebuilt platform packages with no install scripts, so the `allowBuilds` policy (D-010) is unchanged.
+  - Keeping the Data API on leaves open whether the apps use Supabase's client libraries or a direct database connection. That question is still open in ARCHITECTURE.md, and the API can be turned off later.
+  - Applying migrations by hand keeps database changes deliberate while the project is small. Automation can come later.
+
+## D-017 · Branch protection applies to administrators
+
+- **Date:** 2026-12-14 · **Status:** Approved, implemented · **Supersedes:** the admin-enforcement part of D-015
+- **Decision:** "Include administrators" is on for `main`. Nobody, including the repository owner, can push to `main` directly or merge without both CI jobs passing.
+- **Reasoning:** The PR workflow worked end to end in PR #1, so the safety exception was no longer needed.
+
 ---
 
 ## Known compatibility considerations
