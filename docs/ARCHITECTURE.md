@@ -22,7 +22,7 @@ Every section below is marked with one of these:
 | Styling | Tailwind CSS 4 | Implemented |
 | Backend | Python 3.12, FastAPI, Uvicorn | Implemented (health check only) |
 | Database | PostgreSQL via Supabase | Project and migration tooling set up. No tables yet ([DATABASE.md](DATABASE.md)) |
-| Authentication | Supabase Auth | Approved, not implemented |
+| Authentication | Supabase Auth (email and password) | Implemented in the frontend. Backend token checks come in P3 |
 | File storage | Supabase Storage | Approved, not implemented |
 | AI orchestration | LangGraph | Approved, not implemented |
 | AI models | OpenAI and Anthropic | Approved, not implemented |
@@ -51,9 +51,9 @@ business-platform/
 
 | | Frontend (`apps/web`) | Backend (`apps/api`) |
 |---|---|---|
-| Status | Implemented (placeholder) | Implemented (health check only) |
+| Status | Implemented (sign-in and a placeholder dashboard) | Implemented (health check only) |
 | Owns | Public business websites, the owner dashboard, all UI | Business logic, the API, AI workflows, server-side integrations |
-| Talks to | The backend API over HTTP; Supabase Auth for sign-in (proposed) | The database, Supabase Storage, AI model providers, later Stripe |
+| Talks to | The backend API over HTTP; Supabase Auth for sign-in | The database, Supabase Storage, AI model providers, later Stripe |
 | Secrets | None beyond public keys | Holds server-side secrets (AI provider keys, database service credentials) |
 
 **Proposed**, to be confirmed during Tasks 3 and onward:
@@ -63,15 +63,20 @@ business-platform/
 
 ## Database and authentication
 
-**Partly implemented.** A hosted Supabase project (`business-platform-dev`) exists and is linked to the repository. Migrations are managed with the Supabase CLI ([DATABASE.md](DATABASE.md), D-016). There's no schema, no auth integration and no client code yet.
+**Partly implemented.** A hosted Supabase project (`business-platform-dev`) exists and is linked to the repository. Migrations are managed with the Supabase CLI ([DATABASE.md](DATABASE.md), D-016). Owners can sign up and sign in through the frontend (D-018). There's no schema and no backend token checking yet.
 
 - **Database:** PostgreSQL hosted by Supabase.
 - **Authentication:** Supabase Auth handles sign-up, sign-in and sessions for business owners.
 - **Storage:** Supabase Storage holds uploaded files, such as images for generated websites.
 
-**Proposed** design (not approved):
-- The frontend signs users in with Supabase Auth and sends the resulting access token (a JWT) to the backend with each request.
-- The backend verifies that token on every request and decides what the user can access.
+How sign-in works (**implemented in the frontend, D-018**):
+- The frontend signs users in with Supabase Auth through `@supabase/ssr`. The session lives in cookies, so server code can read it.
+- `src/proxy.ts` refreshes the session on each request and redirects visitors who aren't signed in away from `/dashboard`. Pages and Server Actions check the session again with `getClaims()`. The proxy is a convenience, not the security boundary.
+- `getClaims()` checks the token's signature against the project's public ES256 keys (JWKS), so no server secret is involved.
+
+**Approved for P3, not implemented:**
+- The frontend sends the access token (a JWT) to the backend with each request.
+- The backend verifies that token against the same public keys on every request and decides what the user can access.
 - Schema changes are managed through versioned SQL migration files in `supabase/migrations/`, using the Supabase CLI. **Approved (D-016).**
 
 **Open:**
@@ -114,7 +119,7 @@ Principles (approved direction; details to be designed):
 All of the following are approved or planned but have **no code or configuration** in the repository:
 
 - Database schema (the Supabase project and migration tooling exist)
-- Supabase Auth integration (frontend and backend)
+- Backend token checks (frontend sign-in exists)
 - Supabase Storage usage
 - LangGraph and any OpenAI/Anthropic integration
 - Frontend-to-backend API calls
