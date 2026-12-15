@@ -88,6 +88,8 @@ Workspace package: `@business-platform/web`
 | Linting | ESLint (flat config, `eslint-config-next`) |
 | Bundler | Turbopack (default for `next dev` and `next build`) |
 
+Configuration: copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the Supabase project URL and publishable key. Sign-in needs these; `build` doesn't.
+
 Run these from the repository root:
 
 ```bash
@@ -102,10 +104,17 @@ Key files:
 
 ```
 apps/web/
-├── src/app/
-│   ├── layout.tsx      # Root layout: <html>, fonts, global CSS, default metadata
-│   ├── page.tsx        # Homepage (/)
-│   └── globals.css     # Tailwind import + theme variables
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx        # Root layout: <html>, fonts, global CSS, default metadata
+│   │   ├── page.tsx          # Homepage (/)
+│   │   ├── globals.css       # Tailwind import + theme variables
+│   │   ├── auth/             # Sign-up/sign-in form, Server Actions, email confirmation route
+│   │   ├── login/, signup/   # Sign-in and sign-up pages
+│   │   └── dashboard/        # Protected owner dashboard (placeholder)
+│   ├── lib/supabase/         # Supabase server client and settings
+│   └── proxy.ts              # Refreshes the session and guards /dashboard (Next.js 16's renamed middleware)
+├── .env.example        # Supabase settings to copy into .env.local
 ├── public/             # Static files served from /
 ├── next.config.ts      # Next.js configuration
 ├── eslint.config.mjs   # ESLint configuration

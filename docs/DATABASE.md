@@ -29,6 +29,21 @@ pnpm exec supabase link --project-ref tjwnkuhpxgrhdxszfesp   # asks for the data
 
 Linking saves the project in `supabase/.temp/`, which is git-ignored.
 
+## Authentication settings
+
+These are set in the Supabase dashboard (not in the repository), under **Authentication → URL Configuration**:
+
+| Setting | Value |
+|---|---|
+| Site URL | `http://localhost:3000` |
+| Redirect URLs | `http://localhost:3000/auth/confirm` |
+
+Add the production URLs here when the frontend is deployed (P5).
+
+- **Sign-in method:** email and password. "Confirm email" stays on, so new users must click a link before they can sign in.
+- **Confirmation emails** use Supabase's built-in email service, which sends only a few emails per hour. That's enough for development, and a custom SMTP provider can be configured before real use.
+- **The default email template** sends a `?code=` link that only works in the same browser that signed up. `/auth/confirm` also accepts the `token_hash` link style, which works in any browser. Switching to it means editing the "Confirm signup" template in the dashboard to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
+
 ## Changing the schema
 
 Every schema change is a SQL migration file committed through a pull request. Don't change tables, policies or functions by hand in the dashboard, because the repository would then stop matching the database.

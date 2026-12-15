@@ -141,6 +141,24 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
 - **Decision:** "Include administrators" is on for `main`. Nobody, including the repository owner, can push to `main` directly or merge without both CI jobs passing.
 - **Reasoning:** The PR workflow worked end to end in PR #1, so the safety exception was no longer needed.
 
+## D-018 · Owner sign-in with Supabase Auth in the frontend
+
+- **Date:** 2026-12-15 (P2) · **Status:** Approved, implemented
+- **Decision:**
+  - Business owners sign up and sign in with **email and password**, and must confirm their email. Google sign-in, magic links and password reset can come later.
+  - `@supabase/supabase-js` 2.120.0 and `@supabase/ssr` 0.12.7 are dependencies of `apps/web`, pinned exactly.
+  - The session lives in cookies via `@supabase/ssr`.
+  - `src/proxy.ts` refreshes the session and handles redirects. Pages and Server Actions check it again with `getClaims()`, which verifies the token locally against the project's public ES256 keys.
+  - Pages that read the signed-in user do so inside `<Suspense>`, following the Next.js 16 guide for `cacheComponents` (`node_modules/next/dist/docs/app/guides/authentication-with-cache-components.md`). They call `await io()` (from `next/cache`) before `getClaims()`, because `getClaims()` reads `Date.now()` to check expiry. Without it, Partial Prefetching's prerender with cookies fails with "encountered the unstable value `Date.now()`".
+  - Settings: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, both public by design and read only when needed. `next build` and CI don't need them.
+  - The task was split: P2 is frontend sign-in only. Backend token checks are P3. The first tables are a separate task (P6).
+- **Reasoning:**
+  - Email and password is the simplest flow to build and demonstrate, and other methods can be added without rework.
+  - `@supabase/ssr` is Supabase's supported way to share a session between server and browser in Next.js.
+  - `getClaims()` is the method the library recommends for checking identity on the server, and with asymmetric keys it needs no network call per request.
+  - Python's `supabase` package needs `httpx<0.29`, which conflicts with the backend's `httpx` 0.29. The backend will verify tokens with a JWT library in P3 instead.
+- **Version note:** the brief approved `supabase-js` 2.120.1. That version was published the same day, so pnpm's minimum-release-age supply-chain check would only allow it by adding an exception to `pnpm-workspace.yaml`. 2.120.0 (two weeks older) was used instead, so the policy stays unchanged.
+
 ---
 
 ## Known compatibility considerations
