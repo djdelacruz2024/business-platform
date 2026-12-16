@@ -35,10 +35,10 @@ These are set in the Supabase dashboard (not in the repository), under **Authent
 
 | Setting | Value |
 |---|---|
-| Site URL | `http://localhost:3000` |
-| Redirect URLs | `http://localhost:3000/auth/confirm` |
+| Site URL | `https://business-platform-mu.vercel.app` |
+| Redirect URLs | `https://business-platform-mu.vercel.app/auth/confirm` and `http://localhost:3000/auth/confirm` |
 
-Add the production URLs here when the frontend is deployed (P5).
+The localhost redirect URL stays, so local sign-up keeps working.
 
 - **Sign-in method:** email and password. "Confirm email" stays on, so new users must click a link before they can sign in.
 - **Confirmation emails** use Supabase's built-in email service, which sends only a few emails per hour. That's enough for development, and a custom SMTP provider can be configured before real use.

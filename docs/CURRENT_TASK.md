@@ -2,7 +2,7 @@
 
 > Read this first. It says what is approved to work on right now. Update it whenever a task finishes or a new one is approved.
 
-**Last updated:** 2026-12-15 (P5)
+**Last updated:** 2026-12-16 (P5 live)
 
 ## Project status
 
@@ -13,7 +13,7 @@
 - **CI:** GitHub Actions runs all of the checks above on every pull request and every push to `main` (`.github/workflows/ci.yml`).
 - **Repository:** public on GitHub. `main` is protected for everyone, including admins, and changes reach it only through pull requests with passing CI (see [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md)).
 - **Connected:** the dashboard calls the backend's `/me` from the Next.js server with the user's token, and shows the backend's confirmation.
-- **Deployment:** configured for Vercel (frontend) and Render (backend). See [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Live:** frontend at https://business-platform-mu.vercel.app (Vercel), backend at https://business-platform-api-t1k9.onrender.com (Render, free plan, sleeps when idle). Both redeploy automatically from `main`. See [DEPLOYMENT.md](DEPLOYMENT.md).
 - **Not set up yet:** database tables, AI, frontend tests. See the summary at the end of [ARCHITECTURE.md](ARCHITECTURE.md#not-yet-implemented-summary).
 
 ## Completed tasks
@@ -29,7 +29,7 @@
 | P1 | Supabase project and migration tooling | `af3e70d` chore: set up Supabase project and migrations (#2) |
 | P2 | Owner sign-up and sign-in (frontend) | `45d7c2b` feat(web): add owner sign-up and sign-in (#3) |
 | P3 | Backend token checks and the first authenticated API call | `133233b` feat(api): verify Supabase tokens and add /me (#4) |
-| P5 | Deployment: Vercel and Render | feat: deploy frontend to Vercel and backend to Render (PR, see `git log`) |
+| P5 | Deployment: Vercel and Render | `b463609` feat: deploy frontend to Vercel and backend to Render (#5) |
 
 ## Next task: not yet chosen
 
@@ -40,7 +40,6 @@ The next candidate from [ROADMAP.md](ROADMAP.md), still a proposal:
 
 ## Open items
 
-- Live URLs: recorded in [DEPLOYMENT.md](DEPLOYMENT.md) after the first deployment.
 - How the apps reach the database (Supabase client libraries or a direct connection): to be decided in P6 (see [ARCHITECTURE.md](ARCHITECTURE.md)).
 - ESLint 10 peer warnings: expected, being monitored (see [DECISIONS.md](DECISIONS.md#eslint-10-peer-dependency-warnings)).
 - Starlette's `httpx` deprecation warning in tests: switching to `httpx2` needs approval (see [DECISIONS.md](DECISIONS.md#starlette-test-client-prefers-httpx2)).

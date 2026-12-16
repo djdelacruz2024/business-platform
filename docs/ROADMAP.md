@@ -17,7 +17,7 @@ Goal: a working skeleton of every layer, with no product features yet.
 | P1 | Supabase project and database migration tooling | **Done** | `af3e70d` (#2) |
 | P2 | Owner sign-up and sign-in (frontend, Supabase Auth) | **Done** | `45d7c2b` (#3) |
 | P3 | Backend token checks (JWKS) and the first authenticated API call | **Done** | `133233b` (#4) |
-| P5 | Deploy: frontend on Vercel, backend on Render (Docker) | **Done** | `feat: deploy frontend to Vercel and backend to Render` (PR) |
+| P5 | Deploy: frontend on Vercel, backend on Render (Docker) | **Done** | `b463609` (#5) |
 
 Proposed later Phase 1 tasks (not approved, order not fixed):
 
