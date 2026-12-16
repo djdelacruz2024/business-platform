@@ -180,6 +180,35 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
   - Server-to-server calls keep the token out of browser code and avoid CORS.
 - **Note:** Next.js handles `import "server-only"` internally (per its data-security guide), so the npm package isn't installed.
 
+## D-020 · Deployment: Vercel for the frontend, Render (Docker) for the backend
+
+- **Date:** 2026-12-15 (P5) · **Status:** Approved, implemented · **Completes:** D-012 (container-host provider)
+- **Decision:**
+  - **Frontend:** Vercel Hobby, Root Directory `apps/web`, deployed from `main`, with a preview deployment for each PR. Settings are entered in the Vercel dashboard.
+  - **Backend:** a Render free web service built from `apps/api/Dockerfile`, defined in the repository's `render.yaml` Blueprint:
+    - region `virginia`, near Vercel's default function region
+    - health check `/health`
+    - `autoDeployTrigger: checksPass`, so `main` only deploys after CI passes
+    - `SUPABASE_URL` entered in the dashboard (`sync: false`)
+  - **The Dockerfile:**
+    - uses `python:3.12-slim`, with uv pinned to 0.13.13 from its official image
+    - installs with `uv sync --locked --no-dev`, so the build fails if `uv.lock` is out of date and dev tools are left out
+    - copies only `pyproject.toml`, `uv.lock`, `.python-version` and `app/`
+    - runs as a non-root user and listens on `$PORT`, with 8000 as the fallback
+    - `.dockerignore` keeps `.env` files out of the image
+  - The dashboard's backend timeout is 60 seconds, to cover Render's wake-up after sleeping.
+  - Production sign-up stays open, since it's a demo. One Supabase project serves development and production.
+- **Reasoning:**
+  - Render's free plan is the only option among Render, Railway and Fly.io that is $0 without a card. Railway is about $5 a month, and Fly.io is pay-as-you-go at about $2 a month with a card.
+  - The cost is sleeping after 15 minutes of inactivity, which is acceptable for a portfolio demo.
+  - A Dockerfile keeps the backend portable across container hosts. Moving to Fly.io or a paid plan would only change hosting settings, not app code.
+  - Keeping the backend's hosting settings in `render.yaml` makes them reviewable in PRs.
+  - `checksPass` keeps a red build from reaching production, which lines up with branch protection.
+- **Verification without Docker:**
+  - `render.yaml` validated against Render's published schema (`https://render.com/schema/render.yaml.json`). A deliberately broken copy was rejected, as a control.
+  - The Dockerfile's steps were simulated in a scratch folder: only its four inputs, `uv sync --locked --no-dev`, and the exact start command with `PORT=10000`. `/health` returned 200 and `/me` returned 401.
+  - The actual image build is first exercised by Render.
+
 ---
 
 ## Known compatibility considerations

@@ -18,6 +18,7 @@ business-platform/
 ├── packages/             # Shared JavaScript/TypeScript code, added as needed
 ├── supabase/             # Supabase CLI config and database migrations
 ├── docs/                 # Project documentation
+├── render.yaml           # Render Blueprint: how the backend is deployed (see docs/DEPLOYMENT.md)
 ├── package.json          # Root of the pnpm workspace (private, holds no app code)
 ├── pnpm-workspace.yaml   # Tells pnpm which folders are workspace packages
 ├── .editorconfig         # Shared formatting rules for all editors

@@ -1,0 +1,18 @@
+# Render Blueprint for the FastAPI backend. See docs/DEPLOYMENT.md.
+# Reference: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: business-platform-api
+    runtime: docker
+    plan: free # Sleeps after 15 minutes without traffic; ~1 minute to wake.
+    region: virginia # Near Vercel's default function region (Washington, D.C.).
+    rootDir: apps/api # Changes outside apps/api don't trigger a deploy.
+    dockerfilePath: ./Dockerfile # Relative to rootDir.
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass # Deploy main only after CI passes.
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SUPABASE_URL
+        sync: false # Entered in the Render dashboard when the Blueprint is created.

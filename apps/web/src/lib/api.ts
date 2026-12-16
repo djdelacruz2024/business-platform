@@ -16,7 +16,9 @@ export async function apiGet<T>(path: string, accessToken: string): Promise<ApiR
     response = await fetch(`${apiUrl()}${path}`, {
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",
-      signal: AbortSignal.timeout(5000),
+      // Generous on purpose: the free backend host sleeps when idle and takes ~1 minute
+      // to wake. The page shows a "Checking with the backend…" fallback meanwhile.
+      signal: AbortSignal.timeout(60_000),
     });
   } catch {
     return { ok: false, error: `Couldn't reach the backend at ${apiUrl()}. Is it running?` };

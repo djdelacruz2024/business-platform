@@ -8,7 +8,7 @@ An AI-powered website creation and business management platform for small busine
 2. [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md): how tasks are done, checked and reported.
 3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md): constraints and why they exist.
 
-Others as needed: [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/DATABASE.md](docs/DATABASE.md) (Supabase and migrations), [README.md](README.md) (setup and commands).
+Others as needed: [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/DATABASE.md](docs/DATABASE.md) (Supabase and migrations), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) (Vercel and Render), [README.md](README.md) (setup and commands).
 
 ## Rules that always apply
 
