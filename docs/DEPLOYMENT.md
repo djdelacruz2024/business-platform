@@ -10,7 +10,17 @@ Where the app runs, how it gets there, and what to set. The reasoning is in [DEC
 | Backend (`apps/api`) | Render | Free web service | `main`, after CI passes (`autoDeployTrigger: checksPass`) | [`render.yaml`](../render.yaml) + [`apps/api/Dockerfile`](../apps/api/Dockerfile) |
 | Database and auth | Supabase | Free | Migrations applied by hand ([DATABASE.md](DATABASE.md)) | Supabase dashboard |
 
-Live URLs: *added after the first deployment.*
+Live URLs:
+
+| Part | URL |
+|---|---|
+| Frontend | https://business-platform-mu.vercel.app |
+| Backend | https://business-platform-api-t1k9.onrender.com (`/health`; API docs at `/docs`) |
+
+First deployment verified on 2026-12-16:
+- **Render:** the Docker image built on the first try. `/health` returned 200. `/me` returned 401 without a token, with a garbage token and with a forged ES256 token.
+- **Vercel:** built with pnpm 12 and no extra settings (no `ENABLE_EXPERIMENTAL_COREPACK`). Pages returned 200, and `/dashboard` redirected to `/login` when signed out.
+- **End to end:** live sign-up, email confirmation, the dashboard showing "Backend confirms", then sign-out and sign-in all worked.
 
 ```
 Browser ──► Vercel (Next.js) ──server-to-server, Bearer token──► Render (FastAPI)
@@ -24,11 +34,11 @@ Browser ──► Vercel (Next.js) ──server-to-server, Bearer token──►
 |---|---|---|---|
 | Vercel | `NEXT_PUBLIC_SUPABASE_URL` | `https://tjwnkuhpxgrhdxszfesp.supabase.co` | No |
 | Vercel | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key (`sb_publishable_…`) | No (public by design), but kept out of the repository |
-| Vercel | `API_URL` | The Render service URL, `https://<service>.onrender.com` | No |
+| Vercel | `API_URL` | `https://business-platform-api-t1k9.onrender.com` | No |
 | Render | `SUPABASE_URL` | `https://tjwnkuhpxgrhdxszfesp.supabase.co` | No |
 | Render | `ENVIRONMENT` | `production` (set in `render.yaml`) | No |
-| Supabase | Site URL | The Vercel production URL | — |
-| Supabase | Redirect URLs | `https://<vercel-url>/auth/confirm` and `http://localhost:3000/auth/confirm` | — |
+| Supabase | Site URL | `https://business-platform-mu.vercel.app` | — |
+| Supabase | Redirect URLs | `https://business-platform-mu.vercel.app/auth/confirm` and `http://localhost:3000/auth/confirm` | — |
 
 No secret keys are used anywhere yet.
 

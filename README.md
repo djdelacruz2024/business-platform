@@ -4,7 +4,9 @@
 
 An AI-powered website creation and business management platform for small business owners. Owners will be able to generate and publish a website, manage appointments and customers, and eventually hand day-to-day tasks to an AI agent.
 
-> **Status:** Foundation. The frontend is a placeholder page, and the backend only serves a health check.
+> **Live demo:** [business-platform-mu.vercel.app](https://business-platform-mu.vercel.app). Sign up, confirm your email, and the dashboard shows your account as verified by the backend. The free backend sleeps when idle, so the first check can take about a minute.
+>
+> **Status:** Foundation. Owners can sign up, sign in and reach a protected dashboard that calls the FastAPI backend. Business features come next.
 >
 > Project documentation is in [`docs/`](docs/). Start with [`docs/CURRENT_TASK.md`](docs/CURRENT_TASK.md).
 
