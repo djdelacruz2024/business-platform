@@ -2,17 +2,17 @@
 
 > Read this first. It says what is approved to work on right now. Update it whenever a task finishes or a new one is approved.
 
-**Last updated:** 2026-12-15 (P2)
+**Last updated:** 2026-12-15 (P3)
 
 ## Project status
 
 - **Phase:** 1, Foundation
 - **Frontend (`apps/web`):** a Next.js 16 app. Owners can sign up (email and password, with email confirmation), sign in, open a protected placeholder dashboard and sign out (Supabase Auth). Lint, typecheck and build pass.
-- **Backend (`apps/api`):** a FastAPI app with `GET /health` and CORS for the frontend. Tests (pytest) and Ruff pass.
+- **Backend (`apps/api`):** a FastAPI app with `GET /health`, CORS for the frontend, and `GET /me`. `/me` requires a Supabase access token, which the backend verifies against the project's public keys. Tests (pytest) and Ruff pass.
 - **Database:** a hosted Supabase project (`business-platform-dev`) linked to the repository, with migration tooling set up. No tables yet (see [DATABASE.md](DATABASE.md)).
 - **CI:** GitHub Actions runs all of the checks above on every pull request and every push to `main` (`.github/workflows/ci.yml`).
 - **Repository:** public on GitHub. `main` is protected for everyone, including admins, and changes reach it only through pull requests with passing CI (see [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md)).
-- **Not connected yet:** the frontend doesn't call the API, and the backend doesn't check sign-ins.
+- **Connected:** the dashboard calls the backend's `/me` from the Next.js server with the user's token, and shows the backend's confirmation.
 - **Not set up yet:** database tables, AI, deployment, frontend tests. See the summary at the end of [ARCHITECTURE.md](ARCHITECTURE.md#not-yet-implemented-summary).
 
 ## Completed tasks
@@ -26,15 +26,16 @@
 | P4 | Testing and CI baseline | `a18e209` ci: add GitHub Actions workflow · `feb3f56` ci: pin setup-uv to an exact release · `022f9bb` ci: fix uv cache path |
 | — | Public repository, branch protection, pull-request workflow | `b1b4c26` docs: switch to pull-request workflow (#1) |
 | P1 | Supabase project and migration tooling | `af3e70d` chore: set up Supabase project and migrations (#2) |
-| P2 | Owner sign-up and sign-in (frontend) | feat(web): add owner sign-up and sign-in (PR, see `git log`) |
+| P2 | Owner sign-up and sign-in (frontend) | `45d7c2b` feat(web): add owner sign-up and sign-in (#3) |
+| P3 | Backend token checks and the first authenticated API call | feat(api): verify Supabase tokens and add /me (PR, see `git log`) |
 
 ## Next task: not yet chosen
 
 **No task is approved right now.** Don't start any new work until the next task is explicitly approved.
 
 The next candidate from [ROADMAP.md](ROADMAP.md), still a proposal:
-- **P3, backend token checks:** the backend verifies Supabase tokens (JWKS) and the dashboard makes its first authenticated API call.
-- **P6, first tables:** businesses and their owners, with row-level security.
+- **P6, first tables:** businesses and their owners, with row-level security. This is the first real data model and the first migration.
+- **P5, deployment:** the frontend on Vercel and the backend on a container host. It makes the project viewable online for the resume.
 
 ## Open items
 

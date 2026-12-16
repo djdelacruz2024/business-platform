@@ -159,6 +159,27 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
   - Python's `supabase` package needs `httpx<0.29`, which conflicts with the backend's `httpx` 0.29. The backend will verify tokens with a JWT library in P3 instead.
 - **Version note:** the brief approved `supabase-js` 2.120.1. That version was published the same day, so pnpm's minimum-release-age supply-chain check would only allow it by adding an exception to `pnpm-workspace.yaml`. 2.120.0 (two weeks older) was used instead, so the policy stays unchanged.
 
+## D-019 · Backend verifies Supabase tokens with PyJWT and the public keys
+
+- **Date:** 2026-12-15 (P3) · **Status:** Approved, implemented
+- **Decision:**
+  - `apps/api` verifies Supabase access tokens itself with `pyjwt[crypto]` (>=2.15.1, locked at 2.15.1, which brings in `cryptography` 51.0.1).
+  - Public keys come from `<SUPABASE_URL>/auth/v1/.well-known/jwks.json` through `PyJWKClient`, cached for 10 minutes.
+  - Each token is checked for its signature, `exp`, `iss` (`<SUPABASE_URL>/auth/v1`) and `aud` (`authenticated`). The claims `exp`, `iat`, `sub`, `aud` and `iss` are required.
+  - Only **ES256 and RS256** are accepted. **HS256 is always refused**, even though the project lists it as supported.
+  - Protected endpoints declare `user: Annotated[CurrentUser, Depends(current_user)]` (from `app/auth.py`). The first is `GET /me`.
+  - Responses:
+    - 401 with `WWW-Authenticate: Bearer` when the token is missing or invalid.
+    - 503 when `SUPABASE_URL` isn't set or the keys can't be fetched.
+  - The dashboard calls the backend **from the Next.js server** (`src/lib/api.ts`, marked `server-only`), passing the session's access token. `API_URL` is a server-only setting, defaulting to `http://localhost:8000`.
+  - Tests sign tokens with a key generated per run, replacing the key client through FastAPI's dependency overrides. No network is needed.
+- **Reasoning:**
+  - Checking against the public keys needs no Supabase secret in the backend, and works offline after the first fetch.
+  - Refusing HS256 prevents "algorithm confusion" forgeries, where a token signed with a public key used as an HMAC secret would otherwise pass.
+  - Python's `supabase` package was ruled out because it needs `httpx<0.29` (see D-018).
+  - Server-to-server calls keep the token out of browser code and avoid CORS.
+- **Note:** Next.js handles `import "server-only"` internally (per its data-security guide), so the npm package isn't installed.
+
 ---
 
 ## Known compatibility considerations

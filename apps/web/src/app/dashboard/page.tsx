@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { signOut } from "@/app/auth/actions";
+import { apiGet } from "@/lib/api";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Dashboard · Business Platform" };
@@ -30,11 +31,23 @@ async function SignedInUser() {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/login");
 
+  // The access token just verified above; the backend verifies it again on its own.
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
   return (
     <>
       <p className="text-zinc-600 dark:text-zinc-400">
         Signed in as <span className="font-medium">{data.claims.email}</span>
       </p>
+      <Suspense fallback={<p className="text-sm text-zinc-500">Checking with the backend…</p>}>
+        {session ? (
+          <BackendCheck accessToken={session.access_token} />
+        ) : (
+          <p className="text-sm text-red-600 dark:text-red-400">No session token to send.</p>
+        )}
+      </Suspense>
       <form action={signOut}>
         <button
           type="submit"
@@ -44,5 +57,19 @@ async function SignedInUser() {
         </button>
       </form>
     </>
+  );
+}
+
+/** First authenticated call to the FastAPI backend: GET /me with the user's access token. */
+async function BackendCheck({ accessToken }: { accessToken: string }) {
+  const result = await apiGet<{ id: string; email: string | null }>("/me", accessToken);
+
+  if (!result.ok) {
+    return <p className="text-sm text-red-600 dark:text-red-400">{result.error}</p>;
+  }
+  return (
+    <p className="text-sm text-green-700 dark:text-green-400">
+      Backend confirms: user <code className="font-mono">{result.data.id}</code>
+    </p>
   );
 }

@@ -88,7 +88,9 @@ Workspace package: `@business-platform/web`
 | Linting | ESLint (flat config, `eslint-config-next`) |
 | Bundler | Turbopack (default for `next dev` and `next build`) |
 
-Configuration: copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the Supabase project URL and publishable key. Sign-in needs these; `build` doesn't.
+Configuration: copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the Supabase project URL and publishable key. Sign-in needs these; `build` doesn't. `API_URL` (the backend address, default `http://localhost:8000`) is optional locally.
+
+The dashboard calls the backend, so run both servers in two terminals: `uv run uvicorn app.main:app --reload` from `apps/api`, and `pnpm --filter @business-platform/web dev` from the root.
 
 Run these from the repository root:
 
@@ -133,6 +135,8 @@ Python project: `business-platform-api`, managed by uv.
 | Tests | pytest, plus httpx for FastAPI's test client |
 | Linting and formatting | Ruff |
 
+Configuration: copy `apps/api/.env.example` to `apps/api/.env`. It sets `SUPABASE_URL`, which isn't a secret, so the backend can verify sign-in tokens. `/health` and the tests work without it.
+
 Run these from `apps/api`:
 
 ```bash
@@ -150,8 +154,10 @@ apps/api/
 ├── app/
 │   ├── main.py           # Creates the FastAPI app, CORS, routers
 │   ├── config.py         # Settings from environment variables
+│   ├── auth.py           # Verifies Supabase sign-in tokens (current_user dependency)
 │   └── routers/
-│       └── health.py     # GET /health
+│       ├── health.py     # GET /health
+│       └── me.py         # GET /me (requires sign-in)
 ├── tests/                # pytest tests
 ├── .env.example          # Configuration keys (copy to .env)
 └── pyproject.toml        # Dependencies, Ruff and pytest configuration
