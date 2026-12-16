@@ -27,8 +27,8 @@ Every section below is marked with one of these:
 | AI orchestration | LangGraph | Approved, not implemented |
 | AI models | OpenAI and Anthropic | Approved, not implemented |
 | Payments | Stripe | Approved for a later phase |
-| Frontend deployment | Vercel | Approved, not implemented |
-| Backend deployment | Container host (Render, Railway or Fly.io) | Approved, not implemented; provider **Open** |
+| Frontend deployment | Vercel (Hobby) | Configured. See [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Backend deployment | Render free web service, Docker (`render.yaml`) | Configured. See [DEPLOYMENT.md](DEPLOYMENT.md) (D-020) |
 
 ## Monorepo structure
 
@@ -114,9 +114,11 @@ Principles (approved direction; details to be designed):
 
 ## Deployment
 
-- **Frontend:** Vercel. Approved, not implemented. Nothing is deployed yet.
-- **Backend:** a container host, approved in [DECISIONS.md](DECISIONS.md) (D-012). The specific provider (Render, Railway or Fly.io) is **Open**. No Dockerfile exists yet.
-- **Environments** (preview, staging, production): **Open.**
+Details: [DEPLOYMENT.md](DEPLOYMENT.md).
+
+- **Frontend:** Vercel, deployed from `main`, with a preview deployment for each PR.
+- **Backend:** Render free web service (the container host from D-012), built from `apps/api/Dockerfile` via the `render.yaml` Blueprint. It deploys from `main` after CI passes (D-020).
+- **Environments:** one production environment, plus Vercel previews. A separate staging environment and a separate production Supabase project are **Open**, and not needed yet.
 
 ## Not yet implemented: summary
 
@@ -126,8 +128,6 @@ All of the following are approved or planned but have **no code or configuration
 - Supabase Storage usage
 - LangGraph and any OpenAI/Anthropic integration
 - Tenant isolation enforcement (application checks, RLS)
-- Vercel deployment and any backend deployment
 - Stripe
 - Frontend tests (CI exists and runs the current checks for both apps)
-- Dockerfile and backend deployment
 - A frontend `.env.example` (the backend has one)

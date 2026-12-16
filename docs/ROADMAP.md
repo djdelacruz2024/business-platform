@@ -16,14 +16,14 @@ Goal: a working skeleton of every layer, with no product features yet.
 | P4 | Testing and CI baseline (GitHub Actions runs the checks for both apps) | **Done** | `a18e209`, `feb3f56`, `022f9bb` |
 | P1 | Supabase project and database migration tooling | **Done** | `af3e70d` (#2) |
 | P2 | Owner sign-up and sign-in (frontend, Supabase Auth) | **Done** | `45d7c2b` (#3) |
-| P3 | Backend token checks (JWKS) and the first authenticated API call | **Done** | `feat(api): verify Supabase tokens and add /me` (PR) |
+| P3 | Backend token checks (JWKS) and the first authenticated API call | **Done** | `133233b` (#4) |
+| P5 | Deploy: frontend on Vercel, backend on Render (Docker) | **Done** | `feat: deploy frontend to Vercel and backend to Render` (PR) |
 
 Proposed later Phase 1 tasks (not approved, order not fixed):
 
 | # | Task | Depends on |
 |---|---|---|
 | P6 | First tables: businesses and their owners, with row-level security | P2 |
-| P5 | Choose the container-host provider, add a Dockerfile, and deploy the frontend (Vercel) and the backend | P3 |
 
 ## Future product phases
 

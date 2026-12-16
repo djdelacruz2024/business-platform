@@ -1,0 +1,77 @@
+# Deployment
+
+Where the app runs, how it gets there, and what to set. The reasoning is in [DECISIONS.md](DECISIONS.md) (D-012, D-020).
+
+## Overview
+
+| Part | Host | Plan | Deploys from | Config |
+|---|---|---|---|---|
+| Frontend (`apps/web`) | Vercel | Hobby (free, non-commercial) | `main`, automatically. PRs get preview deployments | Vercel dashboard |
+| Backend (`apps/api`) | Render | Free web service | `main`, after CI passes (`autoDeployTrigger: checksPass`) | [`render.yaml`](../render.yaml) + [`apps/api/Dockerfile`](../apps/api/Dockerfile) |
+| Database and auth | Supabase | Free | Migrations applied by hand ([DATABASE.md](DATABASE.md)) | Supabase dashboard |
+
+Live URLs: *added after the first deployment.*
+
+```
+Browser ──► Vercel (Next.js) ──server-to-server, Bearer token──► Render (FastAPI)
+               │                                                   │
+               └────────── Supabase Auth (sign-in) ◄───── public keys (JWKS) ─┘
+```
+
+## Settings
+
+| Where | Name | Value | Secret? |
+|---|---|---|---|
+| Vercel | `NEXT_PUBLIC_SUPABASE_URL` | `https://tjwnkuhpxgrhdxszfesp.supabase.co` | No |
+| Vercel | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key (`sb_publishable_…`) | No (public by design), but kept out of the repository |
+| Vercel | `API_URL` | The Render service URL, `https://<service>.onrender.com` | No |
+| Render | `SUPABASE_URL` | `https://tjwnkuhpxgrhdxszfesp.supabase.co` | No |
+| Render | `ENVIRONMENT` | `production` (set in `render.yaml`) | No |
+| Supabase | Site URL | The Vercel production URL | — |
+| Supabase | Redirect URLs | `https://<vercel-url>/auth/confirm` and `http://localhost:3000/auth/confirm` | — |
+
+No secret keys are used anywhere yet.
+
+## First-time setup
+
+1. **Render:**
+   - Sign in with GitHub, then choose **New → Blueprint**, pick this repository, and confirm.
+   - Render reads `render.yaml` and asks for `SUPABASE_URL`.
+   - When the first build is live, `https://<service>.onrender.com/health` returns `{"status":"ok"}`.
+2. **Vercel:**
+   - Sign in with GitHub, then choose **Add New → Project** and import this repository.
+   - Set **Root Directory** to `apps/web`. The framework is detected as Next.js.
+   - Add the three Vercel settings above, then deploy.
+3. **Supabase:** in **Authentication → URL Configuration**, set the Site URL and add the production redirect URL.
+4. **Check:** sign up on the live site, confirm the email, and the dashboard should show "Backend confirms".
+
+## Day to day
+
+- **Deploying:** merge a PR into `main`. Vercel builds straight away, and Render builds once CI passes. Nothing is deployed by hand.
+- **Previews:** every PR gets a Vercel preview URL. Previews call the production backend, and sign-in confirmation emails only redirect to URLs on Supabase's allow list.
+- **Rolling back:**
+  - **Vercel:** promote an earlier deployment from **Deployments**.
+  - **Render:** redeploy an earlier commit from the service's **Events** page.
+  - Then fix forward with a PR.
+- **Logs:**
+  - **Vercel:** Project → **Logs**.
+  - **Render:** Service → **Logs**.
+
+## Free-tier limits
+
+- **Render:**
+  - The backend **sleeps after 15 minutes without traffic** and takes about a minute to wake. The dashboard waits up to 60 seconds (`src/lib/api.ts`) and shows "Checking with the backend…" meanwhile.
+  - There are 750 free instance hours a month, which is enough for one service.
+- **Vercel Hobby:** personal, non-commercial use only. Revisit this if the project becomes a business.
+- **Supabase:** the built-in email sends only a few emails per hour. The project pauses after about a week of inactivity (see [DATABASE.md](DATABASE.md)).
+- **One Supabase project serves both local development and production,** so accounts are shared between them.
+
+## Local equivalent
+
+```bash
+# Backend, as it runs in the container (needs Docker):
+docker build -t business-platform-api apps/api
+docker run --rm -p 8000:8000 -e SUPABASE_URL=https://tjwnkuhpxgrhdxszfesp.supabase.co business-platform-api
+```
+
+Without Docker, run the dev servers as described in the [README](../README.md).
