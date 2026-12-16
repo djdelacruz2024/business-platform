@@ -20,9 +20,9 @@ Every section below is marked with one of these:
 | Monorepo | pnpm workspace (JS/TS) + uv (Python) | Implemented |
 | Frontend | Next.js 16, React 19, TypeScript (strict) | Implemented (placeholder page) |
 | Styling | Tailwind CSS 4 | Implemented |
-| Backend | Python 3.12, FastAPI, Uvicorn | Implemented (health check only) |
+| Backend | Python 3.12, FastAPI, Uvicorn | Implemented (`/health`, plus `/me` behind sign-in) |
 | Database | PostgreSQL via Supabase | Project and migration tooling set up. No tables yet ([DATABASE.md](DATABASE.md)) |
-| Authentication | Supabase Auth (email and password) | Implemented in the frontend. Backend token checks come in P3 |
+| Authentication | Supabase Auth (email and password) | Implemented: frontend sign-in, plus backend token checks (D-018, D-019) |
 | File storage | Supabase Storage | Approved, not implemented |
 | AI orchestration | LangGraph | Approved, not implemented |
 | AI models | OpenAI and Anthropic | Approved, not implemented |
@@ -51,7 +51,7 @@ business-platform/
 
 | | Frontend (`apps/web`) | Backend (`apps/api`) |
 |---|---|---|
-| Status | Implemented (sign-in and a placeholder dashboard) | Implemented (health check only) |
+| Status | Implemented (sign-in and a placeholder dashboard) | Implemented (`/health`, plus `/me` behind sign-in) |
 | Owns | Public business websites, the owner dashboard, all UI | Business logic, the API, AI workflows, server-side integrations |
 | Talks to | The backend API over HTTP; Supabase Auth for sign-in | The database, Supabase Storage, AI model providers, later Stripe |
 | Secrets | None beyond public keys | Holds server-side secrets (AI provider keys, database service credentials) |
@@ -74,9 +74,13 @@ How sign-in works (**implemented in the frontend, D-018**):
 - `src/proxy.ts` refreshes the session on each request and redirects visitors who aren't signed in away from `/dashboard`. Pages and Server Actions check the session again with `getClaims()`. The proxy is a convenience, not the security boundary.
 - `getClaims()` checks the token's signature against the project's public ES256 keys (JWKS), so no server secret is involved.
 
-**Approved for P3, not implemented:**
-- The frontend sends the access token (a JWT) to the backend with each request.
-- The backend verifies that token against the same public keys on every request and decides what the user can access.
+How the backend checks sign-ins (**implemented, D-019**):
+- The Next.js server sends the user's access token (a JWT) to the backend as `Authorization: Bearer <token>` (`src/lib/api.ts`). Browser code never handles the token, and no CORS is involved.
+- The backend (`app/auth.py`, the `current_user` dependency) verifies the token against the same public keys (JWKS, cached) on every request:
+  - the signature, accepting only ES256 and RS256, never HS256
+  - the expiry, issuer and audience (`authenticated`)
+- A missing or invalid token gets 401 with `WWW-Authenticate: Bearer`.
+- The backend needs no Supabase secret, only `SUPABASE_URL`.
 - Schema changes are managed through versioned SQL migration files in `supabase/migrations/`, using the Supabase CLI. **Approved (D-016).**
 
 **Open:**
@@ -119,10 +123,8 @@ Principles (approved direction; details to be designed):
 All of the following are approved or planned but have **no code or configuration** in the repository:
 
 - Database schema (the Supabase project and migration tooling exist)
-- Backend token checks (frontend sign-in exists)
 - Supabase Storage usage
 - LangGraph and any OpenAI/Anthropic integration
-- Frontend-to-backend API calls
 - Tenant isolation enforcement (application checks, RLS)
 - Vercel deployment and any backend deployment
 - Stripe
