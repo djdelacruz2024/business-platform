@@ -152,7 +152,7 @@ def test_every_request_carries_the_users_token_and_project_key(as_user, fake_db)
         assert request.headers["apikey"] == PUBLISHABLE_KEY
 
 
-def test_signed_out_requests_are_rejected() -> None:
+def test_signed_out_requests_are_rejected(as_user) -> None:  # Settings only; nobody signs in.
     client = TestClient(app)
 
     assert client.get("/business").status_code == 401
