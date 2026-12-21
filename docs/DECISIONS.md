@@ -209,6 +209,51 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
   - The Dockerfile's steps were simulated in a scratch folder: only its four inputs, `uv sync --locked --no-dev`, and the exact start command with `PORT=10000`. `/health` returned 200 and `/me` returned 401.
   - The actual image build is first exercised by Render.
 
+## D-021 · The backend reaches the database through Supabase's Data API, as the signed-in user
+
+- **Date:** 2026-12-19 (P6) · **Status:** Approved, implemented · **Closes:** the open question in ARCHITECTURE.md on how the apps reach the database
+- **Decision:**
+  - `apps/api` reads and writes tables through Supabase's Data API (PostgREST, `<SUPABASE_URL>/rest/v1`) using `httpx`, which moves from a dev dependency to a runtime dependency (`>=0.29.0`, locked at 0.29.0).
+  - Every request carries two headers:
+    - `apikey`: the project's **publishable** key (`SUPABASE_PUBLISHABLE_KEY`)
+    - `Authorization: Bearer <the user's access token>`, the same token the backend has just verified (D-019)
+  - Postgres therefore runs each query **as that user** (`auth.uid()`), and row-level security decides what they can see and change.
+  - The backend holds **no service-role key and no database password**. It uses `app/supabase_rest.py` (one shared `httpx.Client` with a 10-second timeout, wrapped in a `DataApi` dependency).
+  - Responses: 503 when `SUPABASE_PUBLISHABLE_KEY` isn't set or the Data API can't be reached. 502 for an unexpected Data API error.
+  - The frontend still never talks to the database. It calls the backend, which calls the Data API.
+- **Reasoning:**
+  - RLS stays the real boundary. A bug in backend code can't leak another owner's rows, because the database itself refuses them. Endpoints also filter by `owner_id` as a second layer (ARCHITECTURE.md, principle 3).
+  - No secret capable of bypassing RLS exists anywhere in the deployed system.
+  - A direct Postgres connection (with `psycopg` or SQLAlchemy) was rejected for now. It needs a database password in the backend, connects as a role that bypasses RLS unless every query sets the user's claims by hand, and adds dependencies and connection pooling on a free host that sleeps.
+  - Python's `supabase` package is still ruled out (needs `httpx<0.29`, see D-019). PostgREST is plain HTTP, and `httpx` was already locked.
+- **Tests:** `httpx.MockTransport` stands in for the Data API and imitates RLS by token, so tests need no network.
+
+## D-022 · The `businesses` table: one business per owner
+
+- **Date:** 2026-12-19 (P6) · **Status:** Approved, implemented
+- **Decision:**
+  - Migration `supabase/migrations/20261219191910_create_businesses.sql` creates `public.businesses`:
+    - `id` (uuid), `owner_id`, `name`, `created_at` and `updated_at`
+    - `owner_id` defaults to `auth.uid()`, references `auth.users` with `on delete cascade`, and is **unique**, so each owner has at most one business for now
+    - `name` must be 1 to 100 characters after trimming
+    - a trigger (`set_updated_at()`) keeps `updated_at` current
+  - Row-level security is on, with policies for `authenticated` users only, all on `owner_id = (select auth.uid())`:
+    - select, insert and update: your own row only
+    - **no delete policy**, so nobody can delete a business through the API yet
+  - Privileges are narrowed too:
+    - `anon` gets nothing
+    - `authenticated` can select, and can insert or update only the `name` column, so `id`, `owner_id` and the timestamps can't be set by a client
+    - nobody but the owner role can call the trigger function
+  - Backend endpoints, all requiring sign-in: `GET /business` (404 when you have none), `POST /business` (201; 409 if you already have one) and `PATCH /business` (rename). Names are trimmed and validated (1 to 100 characters, otherwise 422).
+  - The dashboard shows a "Create your business" form when you have none, and otherwise your business name with a rename form. Both are Server Actions that call the backend.
+  - The dashboard's signed-in content is keyed by user ID. With `cacheComponents`, Next.js keeps hidden pages and their typed input across navigations, including sign-out, so without the key a second account in the same tab could see the first account's text. New pages with signed-in content need the same treatment.
+- **Reasoning:**
+  - One business per owner matches the product spec's single small-business owner, and the unique constraint can be dropped later if multi-business accounts are needed.
+  - Owner-only, column-limited grants mean RLS and privileges agree: even a request that skips the backend can't touch someone else's row or forge ownership.
+  - Deleting a business will cascade to its future data, so it waits until there's a confirmed flow for it.
+- **Applying:** the migration was applied to the hosted project during the task, with the user's approval, so the end-to-end checks could run before the PR. (DATABASE.md describes applying after the PR is approved for merge.)
+- **Verified on the hosted project:** with only the publishable key (no user token), selecting or inserting returns "permission denied for table businesses", and the trigger function isn't callable through the API.
+
 ---
 
 ## Known compatibility considerations

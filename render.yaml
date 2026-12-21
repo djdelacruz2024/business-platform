@@ -16,3 +16,8 @@ services:
         value: production
       - key: SUPABASE_URL
         sync: false # Entered in the Render dashboard when the Blueprint is created.
+      - key: SUPABASE_PUBLISHABLE_KEY
+        # Public by design (RLS protects the data). sync: false values are only prompted
+        # for when a Blueprint is first created, so on an existing service add it by hand
+        # under Environment in the Render dashboard.
+        sync: false
