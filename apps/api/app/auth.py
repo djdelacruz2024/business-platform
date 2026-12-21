@@ -5,7 +5,7 @@ Use it on any endpoint that needs a signed-in user:
     def endpoint(user: Annotated[CurrentUser, Depends(current_user)]): ...
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Annotated
 
@@ -28,6 +28,8 @@ _bearer = HTTPBearer(auto_error=False)
 class CurrentUser:
     id: str
     email: str | None
+    # The verified token itself, forwarded to the Data API so Postgres applies RLS as this user.
+    access_token: str = field(repr=False, default="")
 
 
 @lru_cache
@@ -81,4 +83,4 @@ def current_user(
     except jwt.PyJWTError as exc:
         raise _unauthorized("Invalid or expired token") from exc
 
-    return CurrentUser(id=claims["sub"], email=claims.get("email"))
+    return CurrentUser(id=claims["sub"], email=claims.get("email"), access_token=token)

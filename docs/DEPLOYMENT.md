@@ -25,7 +25,9 @@ First deployment verified on 2026-12-16:
 ```
 Browser ──► Vercel (Next.js) ──server-to-server, Bearer token──► Render (FastAPI)
                │                                                   │
-               └────────── Supabase Auth (sign-in) ◄───── public keys (JWKS) ─┘
+               └────────── Supabase Auth (sign-in) ◄───── public keys (JWKS) ─┤
+                                                                                   │
+                           Supabase Data API (database, RLS) ◄── user's token ──┘
 ```
 
 ## Settings
@@ -36,24 +38,26 @@ Browser ──► Vercel (Next.js) ──server-to-server, Bearer token──►
 | Vercel | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key (`sb_publishable_…`) | No (public by design), but kept out of the repository |
 | Vercel | `API_URL` | `https://business-platform-api-t1k9.onrender.com` | No |
 | Render | `SUPABASE_URL` | `https://tjwnkuhpxgrhdxszfesp.supabase.co` | No |
+| Render | `SUPABASE_PUBLISHABLE_KEY` | The same publishable key as Vercel's | No (public by design), but kept out of the repository |
 | Render | `ENVIRONMENT` | `production` (set in `render.yaml`) | No |
 | Supabase | Site URL | `https://business-platform-mu.vercel.app` | — |
 | Supabase | Redirect URLs | `https://business-platform-mu.vercel.app/auth/confirm` and `http://localhost:3000/auth/confirm` | — |
 
-No secret keys are used anywhere yet.
+No secret keys are used anywhere yet. The backend uses the publishable key plus each user's own token, so row-level security applies to every query (D-021).
 
 ## First-time setup
 
 1. **Render:**
    - Sign in with GitHub, then choose **New → Blueprint**, pick this repository, and confirm.
-   - Render reads `render.yaml` and asks for `SUPABASE_URL`.
+   - Render reads `render.yaml` and asks for `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
+   - On a service created before P6, Render doesn't ask again: add `SUPABASE_PUBLISHABLE_KEY` under the service's **Environment** page. Without it, `/business` returns 503.
    - When the first build is live, `https://<service>.onrender.com/health` returns `{"status":"ok"}`.
 2. **Vercel:**
    - Sign in with GitHub, then choose **Add New → Project** and import this repository.
    - Set **Root Directory** to `apps/web`. The framework is detected as Next.js.
    - Add the three Vercel settings above, then deploy.
 3. **Supabase:** in **Authentication → URL Configuration**, set the Site URL and add the production redirect URL.
-4. **Check:** sign up on the live site, confirm the email, and the dashboard should show "Backend confirms".
+4. **Check:** sign up on the live site, confirm the email, and the dashboard should show "Backend confirms" and a "Create your business" form.
 
 ## Day to day
 

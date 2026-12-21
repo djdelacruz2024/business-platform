@@ -18,10 +18,10 @@ Every section below is marked with one of these:
 | Area | Choice | Status |
 |---|---|---|
 | Monorepo | pnpm workspace (JS/TS) + uv (Python) | Implemented |
-| Frontend | Next.js 16, React 19, TypeScript (strict) | Implemented (placeholder page) |
+| Frontend | Next.js 16, React 19, TypeScript (strict) | Implemented (sign-in and the owner dashboard) |
 | Styling | Tailwind CSS 4 | Implemented |
-| Backend | Python 3.12, FastAPI, Uvicorn | Implemented (`/health`, plus `/me` behind sign-in) |
-| Database | PostgreSQL via Supabase | Project and migration tooling set up. No tables yet ([DATABASE.md](DATABASE.md)) |
+| Backend | Python 3.12, FastAPI, Uvicorn | Implemented (`/health`, plus `/me` and `/business` behind sign-in) |
+| Database | PostgreSQL via Supabase | Implemented: `businesses` table with row-level security, reached through the Data API (D-021, D-022, [DATABASE.md](DATABASE.md)) |
 | Authentication | Supabase Auth (email and password) | Implemented: frontend sign-in, plus backend token checks (D-018, D-019) |
 | File storage | Supabase Storage | Approved, not implemented |
 | AI orchestration | LangGraph | Approved, not implemented |
@@ -51,9 +51,9 @@ business-platform/
 
 | | Frontend (`apps/web`) | Backend (`apps/api`) |
 |---|---|---|
-| Status | Implemented (sign-in and a placeholder dashboard) | Implemented (`/health`, plus `/me` behind sign-in) |
+| Status | Implemented (sign-in, and a dashboard to create and rename your business) | Implemented (`/health`, plus `/me` and `/business` behind sign-in) |
 | Owns | Public business websites, the owner dashboard, all UI | Business logic, the API, AI workflows, server-side integrations |
-| Talks to | The backend API over HTTP; Supabase Auth for sign-in | The database, Supabase Storage, AI model providers, later Stripe |
+| Talks to | The backend API over HTTP; Supabase Auth for sign-in | The database (through Supabase's Data API, as the signed-in user, D-021), later Supabase Storage, AI model providers and Stripe |
 | Secrets | None beyond public keys | Holds server-side secrets (AI provider keys, database service credentials) |
 
 **Proposed**, to be confirmed during Tasks 3 and onward:
@@ -63,7 +63,7 @@ business-platform/
 
 ## Database and authentication
 
-**Partly implemented.** A hosted Supabase project (`business-platform-dev`) exists and is linked to the repository. Migrations are managed with the Supabase CLI ([DATABASE.md](DATABASE.md), D-016). Owners can sign up and sign in through the frontend (D-018). There's no schema and no backend token checking yet.
+**Partly implemented.** A hosted Supabase project (`business-platform-dev`) exists and is linked to the repository. Migrations are managed with the Supabase CLI ([DATABASE.md](DATABASE.md), D-016). Owners can sign up and sign in through the frontend (D-018), the backend verifies their tokens (D-019), and the first table, `businesses`, is protected by row-level security (D-022).
 
 - **Database:** PostgreSQL hosted by Supabase.
 - **Authentication:** Supabase Auth handles sign-up, sign-in and sessions for business owners.
@@ -83,8 +83,13 @@ How the backend checks sign-ins (**implemented, D-019**):
 - The backend needs no Supabase secret, only `SUPABASE_URL`.
 - Schema changes are managed through versioned SQL migration files in `supabase/migrations/`, using the Supabase CLI. **Approved (D-016).**
 
+How the apps reach the database (**implemented, D-021**):
+- Browser → Next.js server → backend → Supabase Data API (`/rest/v1`). The frontend never queries the database.
+- The backend forwards the user's verified access token, with the publishable key as `apikey`, so each query runs as that user and row-level security applies. The backend has no service-role key and no database password.
+- Endpoints also filter by the user's ID, as a second layer on top of RLS.
+
 **Open:**
-- Whether the frontend ever reads the database directly through Supabase, or always goes through the backend.
+- Whether the frontend should ever read the database directly through Supabase. For now it always goes through the backend (D-021).
 - Whether customers who book appointments have accounts.
 
 ## Security and tenant isolation
@@ -93,7 +98,7 @@ The platform is multi-tenant: many businesses share one system. Each business is
 
 1. **Every tenant-owned record belongs to exactly one business.** Tables holding business data carry the owning business's identifier.
 2. **Access is checked on the server.** The backend works out which business a request may act on from the verified user, never from an ID sent by the client alone.
-3. **Defence in depth.** Isolation is enforced in application code and, where Supabase is used, by PostgreSQL Row Level Security (RLS) policies. The RLS part is **proposed**.
+3. **Defence in depth.** Isolation is enforced in application code and, where Supabase is used, by PostgreSQL Row Level Security (RLS) policies. **Implemented for `businesses`** (D-021, D-022): owner-only policies and column-limited grants, plus `owner_id` filters in the backend.
 4. **Least privilege for secrets.** Service-role keys and AI provider keys stay server-side and never reach the browser. `.env` files are git-ignored, and each app ships a `.env.example` with keys but no values.
 5. **AI is tenant-scoped.** Any AI workflow or agent receives only the data of the business it works for. One business's data is never used in another business's prompts.
 6. **Public vs private.** Published website content is public by design. Everything else (customers, bookings, drafts) is private to its business.
@@ -124,10 +129,9 @@ Details: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 All of the following are approved or planned but have **no code or configuration** in the repository:
 
-- Database schema (the Supabase project and migration tooling exist)
+- Database tables beyond `businesses` (customers, bookings, website content)
 - Supabase Storage usage
 - LangGraph and any OpenAI/Anthropic integration
-- Tenant isolation enforcement (application checks, RLS)
+- Tenant isolation for tables other than `businesses`
 - Stripe
 - Frontend tests (CI exists and runs the current checks for both apps)
-- A frontend `.env.example` (the backend has one)

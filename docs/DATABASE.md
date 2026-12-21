@@ -44,6 +44,38 @@ The localhost redirect URL stays, so local sign-up keeps working.
 - **Confirmation emails** use Supabase's built-in email service, which sends only a few emails per hour. That's enough for development, and a custom SMTP provider can be configured before real use.
 - **The default email template** sends a `?code=` link that only works in the same browser that signed up. `/auth/confirm` also accepts the `token_hash` link style, which works in any browser. Switching to it means editing the "Confirm signup" template in the dashboard to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
 
+## Tables
+
+All tables live in the `public` schema. The apps reach them only through the backend, which calls Supabase's Data API as the signed-in user, so row-level security always applies (D-021).
+
+### `businesses`
+
+One row per owner (D-022). Created by [`20261219191910_create_businesses.sql`](../supabase/migrations/20261219191910_create_businesses.sql).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `uuid` | Primary key, `gen_random_uuid()` |
+| `owner_id` | `uuid` | Defaults to `auth.uid()`. References `auth.users`, deleted with the user. **Unique**: one business per owner |
+| `name` | `text` | 1 to 100 characters after trimming (check constraint) |
+| `created_at` | `timestamptz` | `now()` |
+| `updated_at` | `timestamptz` | `now()`, kept current by the `businesses_set_updated_at` trigger |
+
+Row-level security is on. The policies apply to the `authenticated` role only:
+
+| Operation | Allowed when | Policy |
+|---|---|---|
+| select | `owner_id = (select auth.uid())` | using |
+| insert | `owner_id = (select auth.uid())` | with check |
+| update | `owner_id = (select auth.uid())` | using and with check |
+| delete | never (no policy) | — |
+
+Privileges, on top of the policies:
+- `anon` has none.
+- `authenticated` can select, and can insert or update **only `name`**. `id`, `owner_id` and the timestamps come from defaults and the trigger.
+- The trigger function `public.set_updated_at()` isn't executable by `anon` or `authenticated`.
+
+Checked on the hosted project with only the publishable key (no user token): select and insert both return "permission denied for table businesses".
+
 ## Changing the schema
 
 Every schema change is a SQL migration file committed through a pull request. Don't change tables, policies or functions by hand in the dashboard, because the repository would then stop matching the database.
