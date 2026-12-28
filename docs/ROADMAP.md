@@ -19,7 +19,7 @@ Goal: a working skeleton of every layer, with no product features yet.
 | P3 | Backend token checks (JWKS) and the first authenticated API call | **Done** | `133233b` (#4) |
 | P5 | Deploy: frontend on Vercel, backend on Render (Docker) | **Done** | `b463609` (#5) |
 | P6 | First table: `businesses` (one per owner) with row-level security, the backend's `/business` endpoints, and create/rename on the dashboard | **Done** | `bc0cb1c` (#7) |
-| P7 | Browser tests with Playwright, in CI | **Done** | `test: add browser tests` (PR) |
+| P7 | Browser tests with Playwright, in CI | **Done** | `1fea9d9` (#8) |
 
 No further Phase 1 tasks are proposed yet. The next task will be chosen and approved separately.
 

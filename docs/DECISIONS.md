@@ -269,6 +269,21 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
 - **Account switching:** these tests pause 1.5 seconds between signing out and in. In a production build without the user-ID key (D-022), text carried over reliably with that pause, but usually not at full speed. With the pause, the tests failed 12 of 12 runs without the fix and passed 12 of 12 with it.
 - **Bug found and fixed:** `/login` sent two copies of its form, a Suspense fallback and then the real one, which wiped anything typed before the swap. Now only the expired-link notice streams in. Don't use a form as a Suspense fallback for itself.
 
+## D-024 · Browser tests are a required check, with a time limit
+
+- **Date:** 2026-12-28 · **Status:** Approved, implemented · **Extends:** D-015 and D-017 (required checks)
+- **Decision:**
+  - Branch protection on `main` requires "Browser tests" as well as the frontend and backend jobs. The other settings are unchanged:
+    - the branch must be up to date with `main`
+    - the rules apply to administrators
+    - force pushes and deleting `main` are blocked
+  - The "Browser tests" job has a 15-minute time limit (`timeout-minutes`).
+- **Reasoning:**
+  - Without the requirement, a PR could merge with failing browser tests.
+  - The job usually takes about a minute. On PR #8 it took about 7, because Ubuntu's package mirror served Chromium's system libraries at 62 kB/s instead of the usual tens of MB/s. The browser itself downloads in seconds.
+  - Caching the browser was considered and rejected, because it wouldn't speed up the slow part.
+  - The limit stops a stuck job holding up a PR for GitHub's default of 6 hours.
+
 ---
 
 ## Known compatibility considerations

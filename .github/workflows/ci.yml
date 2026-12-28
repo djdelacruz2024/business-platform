@@ -45,6 +45,9 @@ jobs:
   e2e:
     name: Browser tests
     runs-on: ubuntu-latest
+    # Usually about a minute. The limit stops a stuck server holding up a PR for GitHub's
+    # default of 6 hours, while leaving room for a slow Ubuntu package mirror (~7 minutes seen).
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
