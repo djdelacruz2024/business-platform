@@ -45,7 +45,7 @@ Rules:
 | Job | Steps |
 |---|---|
 | Frontend | `pnpm install --frozen-lockfile` → lint → typecheck → build |
-| Browser tests | both installs → download Chromium → `test:e2e` |
+| Browser tests | both installs → download Chromium → `test:e2e` (15-minute limit) |
 | Backend | `uv sync --locked` → pytest → `ruff check` → `ruff format --check` |
 
 - Both install steps fail if a lockfile is out of date. Always commit `pnpm-lock.yaml` and `apps/api/uv.lock` with the dependency change that produced them.
@@ -66,13 +66,13 @@ All changes reach `main` through a pull request (PR). Nobody pushes to `main` di
 
 1. **Branch.** Start each task from an up-to-date `main` (`git switch main && git pull`) on a new branch named `<type>/<short-description>`, for example `feat/supabase-setup`, `docs/pr-workflow` or `ci/cache-fix`. The type matches the commit type.
 2. **Approval 1: commit, push and open the PR.** When the work and its checks are done, report and ask. Once approved, commit, push the branch and open a PR with `gh pr create`. The PR description holds the task report: summary, files, checks, assumptions.
-3. **CI.** Wait for both CI jobs on the PR (`gh pr checks <number> --watch`). If they fail, fix them on the same branch. Each fix commit also needs approval.
+3. **CI.** Wait for all three CI jobs on the PR (`gh pr checks <number> --watch`). If they fail, fix them on the same branch. Each fix commit also needs approval.
 4. **Approval 2: merge.** Merging is a separate approval. Approving step 2 never covers the merge. Once approved, squash-merge so each task becomes one commit on `main`: `gh pr merge <number> --squash --delete-branch`.
 5. **Sync.** `git switch main && git pull`, then confirm that CI passed on `main`.
 
 Rules:
 - **Never commit, push, open a PR or merge without explicit approval** for that specific step. Approval for one doesn't carry over to the next.
-- Branch protection on `main` requires both CI jobs to pass and the branch to be up to date with `main` before merging. It also blocks force pushes and deleting `main`.
+- Branch protection on `main` requires all three CI jobs (Frontend, Browser tests, Backend) to pass and the branch to be up to date with `main` before merging. It also blocks force pushes and deleting `main`.
 - If `main` has moved on since the branch was created, update the branch (`git merge main` or rebase before the first push) and let CI run again.
 - Commit messages use [Conventional Commits](https://www.conventionalcommits.org/) with a scope where it helps, matching the existing history: `chore: …`, `feat(web): …`.
 - Never commit `.env` files, keys or credentials.
