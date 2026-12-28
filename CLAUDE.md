@@ -28,6 +28,7 @@ git diff --check
 pnpm --filter @business-platform/web lint
 pnpm --filter @business-platform/web typecheck
 pnpm --filter @business-platform/web build
+pnpm --filter @business-platform/web test:e2e   # browser tests; also builds
 
 # from apps/api
 uv run pytest

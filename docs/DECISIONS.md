@@ -254,6 +254,21 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
 - **Applying:** the migration was applied to the hosted project during the task, with the user's approval, so the end-to-end checks could run before the PR. (DATABASE.md describes applying after the PR is approved for merge.)
 - **Verified on the hosted project:** with only the publishable key (no user token), selecting or inserting returns "permission denied for table businesses", and the trigger function isn't callable through the API.
 
+## D-023 · Browser tests with Playwright against a fake Supabase
+
+- **Date:** 2026-12-20 (P7) · **Status:** Approved, implemented
+- **Decision:**
+  - `@playwright/test` 1.66.0 (exact, dev only) runs the tests in `apps/web/e2e`, in Chromium.
+  - The tests run a production build of the frontend and the real backend. Only Supabase is replaced, by `e2e/fake-supabase.mts`: an in-memory server that signs real ES256 tokens and imitates the `businesses` table.
+  - They use their own ports (3100, 8100, 9100), and each test creates its own accounts.
+  - CI runs them in a "Browser tests" job.
+- **Reasoning:**
+  - Next.js recommends end-to-end tests for `async` Server Components, which Vitest doesn't support yet. The dashboard is made of them.
+  - A fake keeps keys out of CI and test data out of the real database, which production also uses.
+- **Limits:** the fake only imitates row-level security, so these tests don't prove the real policies work. Sign-up emails, other browsers and phone layouts aren't covered.
+- **Account switching:** these tests pause 1.5 seconds between signing out and in. In a production build without the user-ID key (D-022), text carried over reliably with that pause, but usually not at full speed. With the pause, the tests failed 12 of 12 runs without the fix and passed 12 of 12 with it.
+- **Bug found and fixed:** `/login` sent two copies of its form, a Suspense fallback and then the real one, which wiped anything typed before the swap. Now only the expired-link notice streams in. Don't use a form as a Suspense fallback for itself.
+
 ---
 
 ## Known compatibility considerations

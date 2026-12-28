@@ -103,7 +103,16 @@ pnpm --filter @business-platform/web build      # production build
 pnpm --filter @business-platform/web start      # serve the production build
 pnpm --filter @business-platform/web lint       # ESLint
 pnpm --filter @business-platform/web typecheck  # generate route types, then tsc --noEmit
+pnpm --filter @business-platform/web test:e2e   # browser tests (Playwright)
 ```
+
+The browser tests start the real frontend and backend against a fake, in-memory Supabase, so they need no keys and never touch the real database. They need the backend's setup (`uv sync`, below) and, once per machine, a test browser:
+
+```bash
+pnpm --filter @business-platform/web exec playwright install chromium
+```
+
+They leave behind a production build that points at the fake Supabase, so run `build` again before `start`.
 
 Key files:
 
@@ -120,6 +129,8 @@ apps/web/
 │   ├── lib/api.ts            # Calls the backend from the Next.js server with the user's token
 │   ├── lib/supabase/         # Supabase server client, settings and verified session
 │   └── proxy.ts              # Refreshes the session and guards /dashboard (Next.js 16's renamed middleware)
+├── e2e/                # Browser tests and the fake Supabase they use
+├── playwright.config.ts # Browser test configuration
 ├── .env.example        # Supabase settings to copy into .env.local
 ├── public/             # Static files served from /
 ├── next.config.ts      # Next.js configuration

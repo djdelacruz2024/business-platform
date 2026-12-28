@@ -42,6 +42,40 @@ jobs:
       - name: Build
         run: pnpm --filter @business-platform/web build
 
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      # The tests run the real backend too.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: apps/api
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install backend dependencies
+        working-directory: apps/api
+        run: uv sync --locked
+
+      - name: Install Chromium
+        run: pnpm --filter @business-platform/web exec playwright install --with-deps --only-shell chromium
+
+      - name: Browser tests
+        run: pnpm --filter @business-platform/web test:e2e
+
   api:
     name: Backend (tests, lint, format)
     runs-on: ubuntu-latest

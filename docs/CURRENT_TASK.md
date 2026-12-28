@@ -2,7 +2,7 @@
 
 > Read this first. It says what is approved to work on right now. Update it whenever a task finishes or a new one is approved.
 
-**Last updated:** 2026-12-19 (P6)
+**Last updated:** 2026-12-20 (P7)
 
 ## Project status
 
@@ -10,11 +10,12 @@
 - **Frontend (`apps/web`):** a Next.js 16 app. Owners can sign up (email and password, with email confirmation), sign in, open a protected dashboard and sign out (Supabase Auth). The dashboard lets an owner create their business and rename it. Lint, typecheck and build pass.
 - **Backend (`apps/api`):** a FastAPI app with `GET /health`, CORS for the frontend, `GET /me` and `GET`/`POST`/`PATCH /business`. These require a Supabase access token, which the backend verifies against the project's public keys. `/business` reads and writes the database through Supabase's Data API as the signed-in user (D-021). Tests (pytest) and Ruff pass.
 - **Database:** a hosted Supabase project (`business-platform-dev`) linked to the repository, with migration tooling set up. One table, `businesses` (one per owner), protected by row-level security (D-022, [DATABASE.md](DATABASE.md)).
+- **Browser tests:** Playwright runs the real frontend and backend against a fake Supabase, covering sign-in, the business forms and switching accounts (D-023).
 - **CI:** GitHub Actions runs all of the checks above on every pull request and every push to `main` (`.github/workflows/ci.yml`).
 - **Repository:** public on GitHub. `main` is protected for everyone, including admins, and changes reach it only through pull requests with passing CI (see [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md)).
 - **Connected:** the dashboard calls the backend (`/me` and `/business`) from the Next.js server with the user's token. The backend passes that token on to the database, where row-level security applies.
 - **Live:** frontend at https://business-platform-mu.vercel.app (Vercel), backend at https://business-platform-api-t1k9.onrender.com (Render, free plan, sleeps when idle). Both redeploy automatically from `main`. See [DEPLOYMENT.md](DEPLOYMENT.md).
-- **Not set up yet:** tables beyond `businesses`, AI, frontend tests. See the summary at the end of [ARCHITECTURE.md](ARCHITECTURE.md#not-yet-implemented-summary).
+- **Not set up yet:** tables beyond `businesses`, AI. See the summary at the end of [ARCHITECTURE.md](ARCHITECTURE.md#not-yet-implemented-summary).
 
 ## Completed tasks
 
@@ -30,17 +31,17 @@
 | P2 | Owner sign-up and sign-in (frontend) | `45d7c2b` feat(web): add owner sign-up and sign-in (#3) |
 | P3 | Backend token checks and the first authenticated API call | `133233b` feat(api): verify Supabase tokens and add /me (#4) |
 | P5 | Deployment: Vercel and Render | `b463609` feat: deploy frontend to Vercel and backend to Render (#5) |
-| P6 | First table: `businesses`, with row-level security | feat: add businesses table and business profile (PR, see `git log`) |
+| P6 | First table: `businesses`, with row-level security | `bc0cb1c` feat: add businesses table and business profile (#7) |
+| P7 | Browser tests | test: add browser tests (PR, see `git log`) |
 
 ## Next task: not yet chosen
 
 **No task is approved right now.** Don't start any new work until the next task is explicitly approved.
 
-No candidate is proposed yet. Likely directions from [ROADMAP.md](ROADMAP.md) are more of the Phase 2 business profile or frontend tests. Either needs a brief and approval first.
-
-**After P6 merges:** add `SUPABASE_PUBLISHABLE_KEY` to the Render service under Environment (see [DEPLOYMENT.md](DEPLOYMENT.md)). Until then the live `/business` endpoints return 503.
+The likely direction from [ROADMAP.md](ROADMAP.md) is Phase 2, starting with more of the business profile. It needs a brief and approval first.
 
 ## Open items
 
+- "Browser tests" isn't a required check on `main` yet. Making it one changes branch protection and needs approval.
 - ESLint 10 peer warnings: expected, being monitored (see [DECISIONS.md](DECISIONS.md#eslint-10-peer-dependency-warnings)).
 - Starlette's `httpx` deprecation warning in tests: switching to `httpx2` needs approval (see [DECISIONS.md](DECISIONS.md#starlette-test-client-prefers-httpx2)).
