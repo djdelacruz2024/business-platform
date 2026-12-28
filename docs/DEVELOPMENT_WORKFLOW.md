@@ -26,23 +26,26 @@ A task is not finished until its checks pass, and the report says which checks r
 | Frontend | Lint | `pnpm --filter @business-platform/web lint` |
 | Frontend | Typecheck | `pnpm --filter @business-platform/web typecheck` |
 | Frontend | Production build | `pnpm --filter @business-platform/web build` |
+| Frontend and backend | Browser tests | `pnpm --filter @business-platform/web test:e2e` |
 | Backend | Tests | `cd apps/api && uv run pytest` |
 | Backend | Lint | `cd apps/api && uv run ruff check .` |
 | Backend | Formatting | `cd apps/api && uv run ruff format --check .` |
 | Whitespace | No whitespace errors in the change | `git diff --check` |
 
 Rules:
-- New backend behaviour comes with pytest tests. The frontend has no test framework yet, and adding one needs approval.
+- New backend behaviour comes with pytest tests. New or changed user flows come with Playwright browser tests in `apps/web/e2e` (D-023).
 - Don't skip, disable or loosen a failing check to make it pass. Report it instead.
+- When a test guards against a bug, check that it fails without the fix.
 - Report failures with their output.
 
 ## Continuous integration (CI)
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every push to `main` and every pull request. It runs two jobs in parallel:
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every push to `main` and every pull request. It runs three jobs in parallel:
 
 | Job | Steps |
 |---|---|
 | Frontend | `pnpm install --frozen-lockfile` → lint → typecheck → build |
+| Browser tests | both installs → download Chromium → `test:e2e` |
 | Backend | `uv sync --locked` → pytest → `ruff check` → `ruff format --check` |
 
 - Both install steps fail if a lockfile is out of date. Always commit `pnpm-lock.yaml` and `apps/api/uv.lock` with the dependency change that produced them.

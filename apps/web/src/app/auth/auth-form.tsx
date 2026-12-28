@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, type ReactNode } from "react";
 
 import { signIn, signUp } from "./actions";
 
@@ -24,7 +24,7 @@ const copy = {
   },
 } as const;
 
-export function AuthForm({ mode, notice }: { mode: "login" | "signup"; notice?: string }) {
+export function AuthForm({ mode, notice }: { mode: "login" | "signup"; notice?: ReactNode }) {
   const [state, action, pending] = useActionState(mode === "login" ? signIn : signUp, undefined);
   const text = copy[mode];
 
@@ -60,10 +60,12 @@ export function AuthForm({ mode, notice }: { mode: "login" | "signup"; notice?: 
               />
             </label>
 
-            {(state?.error ?? notice) && (
+            {state?.error ? (
               <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-                {state?.error ?? notice}
+                {state.error}
               </p>
+            ) : (
+              notice
             )}
 
             <button

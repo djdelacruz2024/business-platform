@@ -38,7 +38,7 @@ Browser ──► Vercel (Next.js) ──server-to-server, Bearer token──►
 | Vercel | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The publishable key (`sb_publishable_…`) | No (public by design), but kept out of the repository |
 | Vercel | `API_URL` | `https://business-platform-api-t1k9.onrender.com` | No |
 | Render | `SUPABASE_URL` | `https://tjwnkuhpxgrhdxszfesp.supabase.co` | No |
-| Render | `SUPABASE_PUBLISHABLE_KEY` | The same publishable key as Vercel's | No (public by design), but kept out of the repository |
+| Render | `SUPABASE_PUBLISHABLE_KEY` (**no** `NEXT_PUBLIC_` prefix) | The same publishable key as Vercel's | No (public by design), but kept out of the repository |
 | Render | `ENVIRONMENT` | `production` (set in `render.yaml`) | No |
 | Supabase | Site URL | `https://business-platform-mu.vercel.app` | — |
 | Supabase | Redirect URLs | `https://business-platform-mu.vercel.app/auth/confirm` and `http://localhost:3000/auth/confirm` | — |
@@ -51,6 +51,7 @@ No secret keys are used anywhere yet. The backend uses the publishable key plus 
    - Sign in with GitHub, then choose **New → Blueprint**, pick this repository, and confirm.
    - Render reads `render.yaml` and asks for `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
    - On a service created before P6, Render doesn't ask again: add `SUPABASE_PUBLISHABLE_KEY` under the service's **Environment** page. Without it, `/business` returns 503.
+   - The name differs from Vercel's: on Render it has no `NEXT_PUBLIC_` prefix. If the dashboard says "SUPABASE_PUBLISHABLE_KEY is missing" after you added it, check the name first.
    - When the first build is live, `https://<service>.onrender.com/health` returns `{"status":"ok"}`.
 2. **Vercel:**
    - Sign in with GitHub, then choose **Add New → Project** and import this repository.

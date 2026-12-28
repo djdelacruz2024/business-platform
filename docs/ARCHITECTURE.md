@@ -134,4 +134,3 @@ All of the following are approved or planned but have **no code or configuration
 - LangGraph and any OpenAI/Anthropic integration
 - Tenant isolation for tables other than `businesses`
 - Stripe
-- Frontend tests (CI exists and runs the current checks for both apps)
