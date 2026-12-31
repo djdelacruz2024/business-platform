@@ -40,10 +40,13 @@ Browser ──► Vercel (Next.js) ──server-to-server, Bearer token──►
 | Render | `SUPABASE_URL` | `https://tjwnkuhpxgrhdxszfesp.supabase.co` | No |
 | Render | `SUPABASE_PUBLISHABLE_KEY` (**no** `NEXT_PUBLIC_` prefix) | The same publishable key as Vercel's | No (public by design), but kept out of the repository |
 | Render | `ENVIRONMENT` | `production` (set in `render.yaml`) | No |
+| Render | `ANTHROPIC_API_KEY` | An Anthropic API key (`sk-ant-…`) from platform.claude.com | **Yes**. Only in the Render dashboard |
 | Supabase | Site URL | `https://business-platform-mu.vercel.app` | — |
 | Supabase | Redirect URLs | `https://business-platform-mu.vercel.app/auth/confirm` and `http://localhost:3000/auth/confirm` | — |
 
-No secret keys are used anywhere yet. The backend uses the publishable key plus each user's own token, so row-level security applies to every query (D-021).
+The one secret is `ANTHROPIC_API_KEY`, used only by the backend to write website drafts (D-026). For the database, the backend uses the publishable key plus each user's own token, so row-level security applies to every query (D-021).
+
+On a service created before P9, Render doesn't ask for `ANTHROPIC_API_KEY`: add it under the service's **Environment** page. Without it, generating a website fails with "The website couldn't be written this time", and the reason shows in Render's logs. Every generation is billed to the Anthropic account; the database limits each business to five a day.
 
 ## First-time setup
 

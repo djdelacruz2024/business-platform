@@ -2,20 +2,20 @@
 
 > Read this first. It says what is approved to work on right now. Update it whenever a task finishes or a new one is approved.
 
-**Last updated:** 2026-12-29 (P8)
+**Last updated:** 2026-12-31 (P9)
 
 ## Project status
 
 - **Phase:** 2, Businesses and websites (Phase 1 is complete)
-- **Frontend (`apps/web`):** a Next.js 16 app. Owners can sign up (email and password, with email confirmation), sign in, open a protected dashboard and sign out (Supabase Auth). The dashboard lets an owner create their business, then edit its name and details (type, description, phone, contact email and address). Lint, typecheck and build pass.
-- **Backend (`apps/api`):** a FastAPI app with `GET /health`, CORS for the frontend, `GET /me` and `GET`/`POST`/`PATCH /business`. These require a Supabase access token, which the backend verifies against the project's public keys. `/business` reads and writes the database through Supabase's Data API as the signed-in user (D-021). Tests (pytest) and Ruff pass.
-- **Database:** a hosted Supabase project (`business-platform-dev`) linked to the repository, with migration tooling set up. One table, `businesses` (one per owner, with optional details), protected by row-level security (D-022, D-025, [DATABASE.md](DATABASE.md)).
-- **Browser tests:** Playwright runs the real frontend and backend against a fake Supabase, covering sign-in, the business forms and switching accounts (D-023).
+- **Frontend (`apps/web`):** a Next.js 16 app. Owners can sign up (email and password, with email confirmation), sign in, open a protected dashboard and sign out (Supabase Auth). The dashboard lets an owner create their business, then edit its name and details (type, description, phone, contact email and address), and have AI write a private website draft and preview it. Lint, typecheck and build pass.
+- **Backend (`apps/api`):** a FastAPI app with `GET /health`, CORS for the frontend, `GET /me`, `GET`/`POST`/`PATCH /business`, and `GET /business/website` and `POST /business/website/generate` (Claude writes the draft, D-026). These require a Supabase access token, which the backend verifies against the project's public keys. `/business` reads and writes the database through Supabase's Data API as the signed-in user (D-021). Tests (pytest) and Ruff pass.
+- **Database:** a hosted Supabase project (`business-platform-dev`) linked to the repository, with migration tooling set up. Tables `businesses` (one per owner, with optional details), `websites` (the draft) and `website_generations` (for the daily limit), all protected by row-level security (D-022, D-025, D-026, [DATABASE.md](DATABASE.md)).
+- **Browser tests:** Playwright runs the real frontend and backend against a fake Supabase, covering sign-in, the business forms, website generation (with a fake AI writer) and switching accounts (D-023).
 - **CI:** GitHub Actions runs all of the checks above on every pull request and every push to `main` (`.github/workflows/ci.yml`).
 - **Repository:** public on GitHub. `main` is protected for everyone, including admins, and changes reach it only through pull requests with all three CI jobs passing (see [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md)).
 - **Connected:** the dashboard calls the backend (`/me` and `/business`) from the Next.js server with the user's token. The backend passes that token on to the database, where row-level security applies.
 - **Live:** frontend at https://business-platform-mu.vercel.app (Vercel), backend at https://business-platform-api-t1k9.onrender.com (Render, free plan, sleeps when idle). Both redeploy automatically from `main`. See [DEPLOYMENT.md](DEPLOYMENT.md).
-- **Not set up yet:** tables beyond `businesses`, AI. See the summary at the end of [ARCHITECTURE.md](ARCHITECTURE.md#not-yet-implemented-summary).
+- **Not set up yet:** editing and publishing the website, public sites, LangGraph, OpenAI. See the summary at the end of [ARCHITECTURE.md](ARCHITECTURE.md#not-yet-implemented-summary).
 
 ## Completed tasks
 
@@ -34,15 +34,16 @@
 | P6 | First table: `businesses`, with row-level security | `bc0cb1c` feat: add businesses table and business profile (#7) |
 | P7 | Browser tests | `1fea9d9` test: add browser tests (#8) |
 | — | Browser tests required on `main`, job time limit | `2370265` chore: require browser tests (#9) |
-| P8 | Business details | feat: add business details (PR, see `git log`) |
+| P8 | Business details | `54cec33` feat: add business details (#10) |
+| P9 | AI website generation | feat: generate website drafts with AI (PR, see `git log`) |
 
 ## Next task: not yet chosen
 
 **No task is approved right now.** Don't start any new work until the next task is explicitly approved.
 
-The next Phase 2 step from [ROADMAP.md](ROADMAP.md) is likely AI website generation from these details. It needs a brief and approval first.
+The next Phase 2 step from [ROADMAP.md](ROADMAP.md) is likely editing the draft and publishing it as a public site. It needs a brief and approval first.
 
 ## Open items
 
 - ESLint 10 peer warnings: expected, being monitored (see [DECISIONS.md](DECISIONS.md#eslint-10-peer-dependency-warnings)).
-- Starlette's `httpx` deprecation warning in tests: switching to `httpx2` needs approval (see [DECISIONS.md](DECISIONS.md#starlette-test-client-prefers-httpx2)).
+- Starlette's `httpx` deprecation warning in tests: gone since P9, because `anthropic` brings `httpx2`. Moving the backend's own code to `httpx2` still needs approval (see [DECISIONS.md](DECISIONS.md#starlette-test-client-prefers-httpx2)).

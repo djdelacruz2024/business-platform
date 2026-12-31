@@ -140,6 +140,85 @@ test("a business name of only spaces is refused", async ({ page }) => {
   await expect(page.getByText("Enter a name between 1 and 100 characters.")).toBeVisible();
 });
 
+/** Gives the business a type, which website generation needs. */
+async function setBusinessType(page: Page, type: string) {
+  await detailsInput(page, "Type of business").fill(type);
+  await saveDetails(page);
+  await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+}
+
+const generateButton = (page: Page) => page.getByRole("button", { name: "Generate website" });
+
+// The backend runs with its fake AI writer, which writes fixed text from the details.
+test("an owner generates a website draft and previews it", async ({ page }) => {
+  await page.goto("/login");
+  await signIn(page, newEmail());
+  await createBusiness(page, "Sunrise Bakery");
+  await detailsInput(page, "Short description").fill("Sourdough and cakes, baked daily.");
+  await detailsInput(page, "Phone").fill("(915) 555-0123");
+  await setBusinessType(page, "Bakery");
+
+  await generateButton(page).click();
+  await expect(page.getByText("Draft ready: “Welcome to Sunrise Bakery”.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Preview draft" }).click();
+  await expect(page).toHaveURL("/dashboard/website");
+  await expect(page.getByText("Only you can see this page.")).toBeVisible();
+  // The dashboard stays hidden in the page, so look only inside the preview.
+  const site = page.getByRole("article");
+  await expect(site.getByRole("heading", { name: "Welcome to Sunrise Bakery" })).toBeVisible();
+  await expect(site.getByText("Your local bakery, here to help.")).toBeVisible();
+  await expect(site.getByText("Sourdough and cakes, baked daily.")).toBeVisible();
+  await expect(site.getByRole("link", { name: "(915) 555-0123" })).toHaveAttribute(
+    "href",
+    "tel:9155550123",
+  );
+});
+
+test("a website needs a type of business first", async ({ page }) => {
+  await page.goto("/login");
+  await signIn(page, newEmail());
+  await createBusiness(page, "Sunrise Bakery");
+
+  await expect(page.getByText("Add a type of business above, then AI can write your website.")).toBeVisible();
+  await expect(generateButton(page)).toHaveCount(0);
+
+  await setBusinessType(page, "Bakery");
+  await expect(generateButton(page)).toBeVisible();
+});
+
+test("the preview page without a draft says so", async ({ page }) => {
+  await page.goto("/login");
+  await signIn(page, newEmail());
+  await createBusiness(page, "Sunrise Bakery");
+
+  await page.goto("/dashboard/website");
+
+  await expect(page.getByText("There's no draft yet. Generate one from the dashboard.")).toBeVisible();
+});
+
+test("regenerating is limited to five times a day", async ({ page }) => {
+  await page.goto("/login");
+  await signIn(page, newEmail());
+  await createBusiness(page, "Sunrise Bakery");
+  await setBusinessType(page, "Bakery");
+  await generateButton(page).click();
+  const regenerate = page.getByRole("button", { name: "Regenerate website" });
+  const limitMessage = page.getByText(
+    "You've generated 5 websites in the last 24 hours. Try again later.",
+  );
+  for (let done = 1; done < 5; done++) {
+    await regenerate.click();
+    await expect(regenerate).toBeEnabled(); // Finished writing.
+  }
+  await expect(limitMessage).toHaveCount(0);
+
+  await regenerate.click();
+
+  await expect(limitMessage).toBeVisible();
+  await expect(limitMessage).toHaveRole("alert");
+});
+
 // No page.goto() or reload between accounts: a full page load would hide these bugs.
 test.describe("switching accounts in the same tab", () => {
   /**
@@ -175,6 +254,21 @@ test.describe("switching accounts in the same tab", () => {
 
     await expect(nameInput(page)).toHaveValue("Alices Salon");
     await expect(detailsInput(page, "Phone")).toHaveValue("");
+  });
+
+  test("one owner's website draft doesn't show for the next", async ({ page }) => {
+    await page.goto("/login");
+    await signIn(page, newEmail());
+    await createBusiness(page, "Sunrise Bakery");
+    await setBusinessType(page, "Bakery");
+    await generateButton(page).click();
+    await expect(page.getByText("Draft ready: “Welcome to Sunrise Bakery”.")).toBeVisible();
+    await switchTo(page, newEmail());
+    await createBusiness(page, "Bobs Burgers");
+    await setBusinessType(page, "Restaurant");
+
+    await expect(generateButton(page)).toBeVisible();
+    await expect(page.getByText("Welcome to Sunrise Bakery").filter({ visible: true })).toHaveCount(0);
   });
 
   test("the sign-in form is empty after signing out", async ({ page }) => {

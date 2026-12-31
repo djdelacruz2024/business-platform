@@ -308,6 +308,30 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
 
 ---
 
+## D-026 · AI website drafts: one structured Claude call, a fake for tests, a daily limit
+
+- **Date:** 2026-12-31 (P9) · **Status:** Approved, implemented
+- **Decision:**
+  - An owner generates a private website draft from their business details. The backend asks Claude (`claude-opus-5-6`, low effort) for the text of a one-page site as **structured output**: headline, tagline, one to three "about" paragraphs, exactly three highlights and a call to action. Never HTML.
+  - The model gets only the business name, type and description. Phone, email and address are left out and shown on the page straight from the saved details.
+  - The prompt forbids invented specifics (prices, years, awards, staff names and so on), and treats the owner's text as data, not instructions.
+  - Anthropic's server-side fallback is on (`fallbacks: "default"`): if the model declines, the API retries on the model Anthropic recommends.
+  - New dependency: the `anthropic` Python SDK (backend only). It brings `httpx2` with it; the backend's own code still uses `httpx`.
+  - Providers sit behind `WebsiteWriter` (`app/website_writer.py`): `AnthropicWriter`, and `FakeWriter`, which returns fixed text. `AI_PROVIDER=fake` selects it. Backend tests and browser tests use it, so CI makes no model calls and needs no key.
+  - New tables: `websites` (one per business, holding the draft) and `website_generations` (one row per request). Both are owner-only through row-level security. DATABASE.md has the details.
+  - **Daily limit:** five generations per business in any 24 hours, enforced by a database trigger. Attempts are logged before the model runs, so failed ones count too.
+  - The dashboard gets a "Your website" area with Generate / Regenerate, and a preview page at `/dashboard/website`, marked as visible only to the owner.
+- **Reasoning:**
+  - **LangGraph is left out for now,** though it's in the approved stack (D-002). This is one model call, so LangGraph would add a dependency and indirection for nothing. It comes in when there's a real multi-step workflow, such as the Phase 4 agent. This changes the AI architecture.
+  - **Anthropic only, for now.** OpenAI stays approved; the `WebsiteWriter` interface lets it be added without touching the endpoints.
+  - **Structured output, not HTML,** so model output can't add scripts or links, and the layout stays the app's.
+  - **The limit lives in the database** so neither parallel requests (an advisory lock serializes them) nor direct Data API calls (owners can add log rows but not change or delete them) get past it. The site is public and every generation costs money.
+  - **Low effort** suits short, well-specified writing: quicker and cheaper. Roughly $0.05–0.10 per generation.
+  - **Data retention:** Anthropic keeps requests to this model for 30 days, which is acceptable for business descriptions.
+- **Applying:** the migration only adds tables, so it's safe to apply before the new code is deployed. It was applied to `business-platform-dev` on 2026-12-31, before the PR, with approval, for local testing. Checked afterwards: both tables exist, and signed-out visitors are refused for reading `websites` and `website_generations` and for adding generations.
+
+---
+
 ## Known compatibility considerations
 
 ### ESLint 10 peer dependency warnings
@@ -331,3 +355,4 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
 - **The warning:** `uv run pytest` prints `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.`
 - **Effect:** none for now. Tests pass, and the warning comes from FastAPI's `TestClient` import, not from our code.
 - **Guidance:** Switching to `httpx2` is a dependency change and needs approval. Do it before a Starlette release removes `httpx` support. Don't silence the warning in the pytest configuration without approval.
+- **Since P9 (D-026):** `httpx2` is installed as a dependency of the `anthropic` SDK, so `TestClient` uses it and the warning no longer appears. The backend's own code and its tests' Data API fakes still use `httpx`; moving them to `httpx2` is still a separate change that needs approval.

@@ -21,11 +21,11 @@ Every section below is marked with one of these:
 | Frontend | Next.js 16, React 19, TypeScript (strict) | Implemented (sign-in and the owner dashboard) |
 | Styling | Tailwind CSS 4 | Implemented |
 | Backend | Python 3.12, FastAPI, Uvicorn | Implemented (`/health`, plus `/me` and `/business` behind sign-in) |
-| Database | PostgreSQL via Supabase | Implemented: `businesses` table with row-level security, reached through the Data API (D-021, D-022, [DATABASE.md](DATABASE.md)) |
+| Database | PostgreSQL via Supabase | Implemented: `businesses`, `websites` and `website_generations` tables with row-level security, reached through the Data API (D-021, D-022, D-026, [DATABASE.md](DATABASE.md)) |
 | Authentication | Supabase Auth (email and password) | Implemented: frontend sign-in, plus backend token checks (D-018, D-019) |
 | File storage | Supabase Storage | Approved, not implemented |
-| AI orchestration | LangGraph | Approved, not implemented |
-| AI models | OpenAI and Anthropic | Approved, not implemented |
+| AI orchestration | LangGraph | Approved, not used yet: website drafts are a single model call (D-026) |
+| AI models | OpenAI and Anthropic | Anthropic implemented (Claude writes website drafts, D-026); OpenAI approved, not used |
 | Payments | Stripe | Approved for a later phase |
 | Frontend deployment | Vercel (Hobby) | Configured. See [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Backend deployment | Render free web service, Docker (`render.yaml`) | Configured. See [DEPLOYMENT.md](DEPLOYMENT.md) (D-020) |
@@ -105,10 +105,10 @@ The platform is multi-tenant: many businesses share one system. Each business is
 
 ## AI architecture principles
 
-**Approved stack, not implemented.** No AI code or dependencies exist yet.
+**Partly implemented** (D-026): the backend writes website drafts with Claude through the `anthropic` SDK, behind a small `WebsiteWriter` interface (`apps/api/app/website_writer.py`), with a fake writer for tests.
 
-- **Orchestration:** LangGraph, running in the Python backend.
-- **Models:** OpenAI and Anthropic, both used. Which model serves which task is still **open**.
+- **Orchestration:** LangGraph, running in the Python backend, once there's a multi-step workflow. Not used yet: website drafts are a single call.
+- **Models:** OpenAI and Anthropic are both approved. Website drafts use Claude (`claude-opus-5-6`). Models for later tasks are still **open**.
 
 Principles (approved direction; details to be designed):
 - **The backend makes all model calls.** The frontend never calls AI providers directly.
@@ -129,8 +129,8 @@ Details: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 All of the following are approved or planned but have **no code or configuration** in the repository:
 
-- Database tables beyond `businesses` (customers, bookings, website content)
+- Database tables for customers, bookings and published websites
 - Supabase Storage usage
-- LangGraph and any OpenAI/Anthropic integration
-- Tenant isolation for tables other than `businesses`
+- LangGraph and any OpenAI integration
+- Tenant isolation for tables not yet created
 - Stripe

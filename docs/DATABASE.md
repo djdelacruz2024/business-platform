@@ -82,6 +82,37 @@ Privileges, on top of the policies:
 
 Checked on the hosted project with only the publishable key (no user token): select and insert both return "permission denied for table businesses".
 
+### `websites`
+
+One row per business, holding the AI-written draft (D-026). Created by [`20261231021148_add_websites.sql`](../supabase/migrations/20261231021148_add_websites.sql).
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `uuid` | Primary key, `gen_random_uuid()` |
+| `business_id` | `uuid` | References `businesses`, deleted with it. **Unique**: one website per business |
+| `draft` | `jsonb` | The generated text: `headline`, `tagline`, `about` (list), `highlights` (three `title`/`text` pairs), `call_to_action`. Must be an object of at most 20,000 bytes; the backend checks the shape |
+| `draft_model` | `text` | The model that wrote it, 1 to 100 characters |
+| `created_at` | `timestamptz` | `now()` |
+| `updated_at` | `timestamptz` | `now()`, kept current by the `websites_set_updated_at` trigger. For now, when the draft was last generated |
+
+Row-level security is on. Select, insert and update are allowed only when `business_id` is one of the caller's own businesses (checked against `businesses.owner_id`). No delete policy.
+
+Privileges: `anon` has none. `authenticated` can select, insert `business_id`, `draft` and `draft_model`, and update only `draft` and `draft_model`, so a website can't be moved to another business.
+
+### `website_generations`
+
+One row per generation request, for the daily limit (D-026). Same migration.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | `uuid` | Primary key |
+| `business_id` | `uuid` | References `businesses`, deleted with it |
+| `created_at` | `timestamptz` | `now()`. Not writable by users |
+
+Row-level security as for `websites`, with select and insert only. `authenticated` can select and insert `business_id`; nobody can update or delete rows, so the limit can't be reset.
+
+The `website_generations_limit` trigger refuses a sixth insert for the same business within 24 hours with SQLSTATE `PT429`, which the Data API turns into HTTP 429. An advisory lock per business makes parallel inserts wait for each other, so they can't all pass the count. The trigger function isn't executable by `anon` or `authenticated`.
+
 ## Changing the schema
 
 Every schema change is a SQL migration file committed through a pull request. Don't change tables, policies or functions by hand in the dashboard, because the repository would then stop matching the database.
