@@ -21,7 +21,15 @@ Goal: a working skeleton of every layer, with no product features yet.
 | P6 | First table: `businesses` (one per owner) with row-level security, the backend's `/business` endpoints, and create/rename on the dashboard | **Done** | `bc0cb1c` (#7) |
 | P7 | Browser tests with Playwright, in CI | **Done** | `1fea9d9` (#8) |
 
-No further Phase 1 tasks are proposed yet. The next task will be chosen and approved separately.
+Phase 1 is complete.
+
+## Phase 2: Businesses and websites
+
+| # | Task | Status | Commit |
+|---|---|---|---|
+| P8 | Business details: type, description, phone, contact email and address, edited on the dashboard | **Done** | `feat: add business details` (PR) |
+
+Later Phase 2 tasks (AI website generation, review and publishing, public sites, image uploads) will each get their own brief.
 
 ## Future product phases
 

@@ -16,13 +16,11 @@ const ISSUER = `http://127.0.0.1:${PORT}/auth/v1`;
 const KEY_ID = "test-key";
 const PASSWORD = "correct-password"; // Must match app.spec.ts.
 
-type Business = {
-  id: string;
-  owner_id: string;
-  name: string;
-  created_at: string;
-  updated_at: string;
-};
+// The columns signed-in users may write, matching the migrations' column grants.
+const INSERTABLE = ["name"];
+const UPDATABLE = ["name", "business_type", "description", "phone", "contact_email", "address"];
+
+type Business = Record<string, string | null> & { owner_id: string };
 type Reply = { status: number; body?: unknown };
 
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
@@ -83,23 +81,37 @@ async function readJson(request: IncomingMessage) {
   return chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : {};
 }
 
-/** The businesses table. As with the real policies, a user only ever reaches their own row. */
-function handleBusinesses(method: string | undefined, userId: string, name: string): Reply {
+/**
+ * The businesses table. As with the real policies, a user only ever reaches their own row, and
+ * may only write the granted columns. (Check constraints aren't imitated: the backend's
+ * validation is what the browser tests exercise.)
+ */
+function handleBusinesses(
+  method: string | undefined,
+  userId: string,
+  body: Record<string, string | null>,
+): Reply {
   const own = businesses.get(userId);
   const now = new Date().toISOString();
+  const allowed = method === "POST" ? INSERTABLE : UPDATABLE;
+  const refused = Object.keys(body).filter((column) => !allowed.includes(column));
+  if (refused.length) {
+    return { status: 401, body: { code: "42501", message: `permission denied: ${refused}` } };
+  }
 
   if (method === "GET") return { status: 200, body: own ? [own] : [] };
   if (method === "POST") {
     if (own) return { status: 409, body: { code: "23505", message: "duplicate key value" } };
-    const created = { id: randomUUID(), owner_id: userId, name, created_at: now, updated_at: now };
+    const details = Object.fromEntries(UPDATABLE.map((column) => [column, null]));
+    const created = { ...details, ...body, id: randomUUID(), owner_id: userId, created_at: now, updated_at: now };
     businesses.set(userId, created);
     return { status: 201, body: [created] };
   }
   if (method === "PATCH") {
     if (!own) return { status: 200, body: [] };
-    const renamed = { ...own, name, updated_at: now };
-    businesses.set(userId, renamed);
-    return { status: 200, body: [renamed] };
+    const updated = { ...own, ...body, updated_at: now };
+    businesses.set(userId, updated);
+    return { status: 200, body: [updated] };
   }
   return { status: 405 };
 }
@@ -134,8 +146,7 @@ async function handle(request: IncomingMessage): Promise<Reply> {
   if (url.pathname === "/rest/v1/businesses") {
     const userId = userIdFrom(request);
     if (!userId) return { status: 401, body: { code: "42501", message: "permission denied" } };
-    const { name } = await readJson(request);
-    return handleBusinesses(request.method, userId, name);
+    return handleBusinesses(request.method, userId, await readJson(request));
   }
 
   // Loud on purpose: the app started calling something this fake doesn't cover yet.

@@ -6,29 +6,65 @@ import { redirect } from "next/navigation";
 import { apiRequest } from "@/lib/api";
 import { getVerifiedSession } from "@/lib/supabase/session";
 
-export type BusinessFormState = { error?: string } | undefined;
+import { BUSINESS_FIELDS, type FieldName } from "./business-fields";
 
-async function saveBusiness(method: "POST" | "PATCH", formData: FormData): Promise<BusinessFormState> {
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name || name.length > 100) return { error: "Enter a name between 1 and 100 characters." };
+export type BusinessFormState =
+  | {
+      error?: string;
+      fieldErrors?: Partial<Record<FieldName, string>>;
+      // What was submitted, so a refused form keeps what the owner typed.
+      values?: Partial<Record<FieldName, string>>;
+      saved?: boolean;
+    }
+  | undefined;
 
+const NAME_ERROR = BUSINESS_FIELDS[0].invalid;
+
+async function accessToken() {
   const session = await getVerifiedSession();
   if (!session) redirect("/login");
+  return session.accessToken;
+}
 
-  const result = await apiRequest(method, "/business", session.accessToken, { name });
+export async function createBusiness(
+  _prev: BusinessFormState,
+  formData: FormData,
+): Promise<BusinessFormState> {
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name || name.length > 100) return { error: NAME_ERROR };
+
+  const result = await apiRequest("POST", "/business", await accessToken(), { name });
   if (!result.ok) {
-    if (result.status === 422) return { error: "Enter a name between 1 and 100 characters." };
-    return { error: result.error };
+    return { error: result.status === 422 ? NAME_ERROR : result.error };
   }
 
-  refresh(); // Re-render the dashboard with the saved business.
+  refresh(); // Re-render the dashboard with the new business.
   return undefined;
 }
 
-export async function createBusiness(_prev: BusinessFormState, formData: FormData) {
-  return saveBusiness("POST", formData);
-}
+/** Saves the name and every detail. A blank detail clears it. */
+export async function saveBusinessDetails(
+  _prev: BusinessFormState,
+  formData: FormData,
+): Promise<BusinessFormState> {
+  const values = Object.fromEntries(
+    BUSINESS_FIELDS.map(({ name }) => [name, String(formData.get(name) ?? "")]),
+  ) as Record<FieldName, string>;
 
-export async function renameBusiness(_prev: BusinessFormState, formData: FormData) {
-  return saveBusiness("PATCH", formData);
+  const result = await apiRequest("PATCH", "/business", await accessToken(), values);
+  if (!result.ok) {
+    if (result.status === 422 && result.fields?.length) {
+      const fieldErrors = Object.fromEntries(
+        BUSINESS_FIELDS.filter(({ name }) => result.fields?.includes(name)).map((field) => [
+          field.name,
+          field.invalid,
+        ]),
+      );
+      return { fieldErrors, values };
+    }
+    return { error: result.error, values };
+  }
+
+  refresh(); // Re-render the dashboard with the saved details.
+  return { saved: true };
 }

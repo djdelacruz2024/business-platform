@@ -2,14 +2,14 @@
 
 > Read this first. It says what is approved to work on right now. Update it whenever a task finishes or a new one is approved.
 
-**Last updated:** 2026-12-28 (required browser tests)
+**Last updated:** 2026-12-29 (P8)
 
 ## Project status
 
-- **Phase:** 1, Foundation
-- **Frontend (`apps/web`):** a Next.js 16 app. Owners can sign up (email and password, with email confirmation), sign in, open a protected dashboard and sign out (Supabase Auth). The dashboard lets an owner create their business and rename it. Lint, typecheck and build pass.
+- **Phase:** 2, Businesses and websites (Phase 1 is complete)
+- **Frontend (`apps/web`):** a Next.js 16 app. Owners can sign up (email and password, with email confirmation), sign in, open a protected dashboard and sign out (Supabase Auth). The dashboard lets an owner create their business, then edit its name and details (type, description, phone, contact email and address). Lint, typecheck and build pass.
 - **Backend (`apps/api`):** a FastAPI app with `GET /health`, CORS for the frontend, `GET /me` and `GET`/`POST`/`PATCH /business`. These require a Supabase access token, which the backend verifies against the project's public keys. `/business` reads and writes the database through Supabase's Data API as the signed-in user (D-021). Tests (pytest) and Ruff pass.
-- **Database:** a hosted Supabase project (`business-platform-dev`) linked to the repository, with migration tooling set up. One table, `businesses` (one per owner), protected by row-level security (D-022, [DATABASE.md](DATABASE.md)).
+- **Database:** a hosted Supabase project (`business-platform-dev`) linked to the repository, with migration tooling set up. One table, `businesses` (one per owner, with optional details), protected by row-level security (D-022, D-025, [DATABASE.md](DATABASE.md)).
 - **Browser tests:** Playwright runs the real frontend and backend against a fake Supabase, covering sign-in, the business forms and switching accounts (D-023).
 - **CI:** GitHub Actions runs all of the checks above on every pull request and every push to `main` (`.github/workflows/ci.yml`).
 - **Repository:** public on GitHub. `main` is protected for everyone, including admins, and changes reach it only through pull requests with all three CI jobs passing (see [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md)).
@@ -33,13 +33,14 @@
 | P5 | Deployment: Vercel and Render | `b463609` feat: deploy frontend to Vercel and backend to Render (#5) |
 | P6 | First table: `businesses`, with row-level security | `bc0cb1c` feat: add businesses table and business profile (#7) |
 | P7 | Browser tests | `1fea9d9` test: add browser tests (#8) |
-| — | Browser tests required on `main`, job time limit | chore: require browser tests (PR, see `git log`) |
+| — | Browser tests required on `main`, job time limit | `2370265` chore: require browser tests (#9) |
+| P8 | Business details | feat: add business details (PR, see `git log`) |
 
 ## Next task: not yet chosen
 
 **No task is approved right now.** Don't start any new work until the next task is explicitly approved.
 
-The likely direction from [ROADMAP.md](ROADMAP.md) is Phase 2, starting with more of the business profile. It needs a brief and approval first.
+The next Phase 2 step from [ROADMAP.md](ROADMAP.md) is likely AI website generation from these details. It needs a brief and approval first.
 
 ## Open items
 

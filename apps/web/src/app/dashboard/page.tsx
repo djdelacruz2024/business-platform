@@ -7,11 +7,10 @@ import { signOut } from "@/app/auth/actions";
 import { apiGet } from "@/lib/api";
 import { getVerifiedSession } from "@/lib/supabase/session";
 
-import { BusinessForm } from "./business-form";
+import { BusinessDetailsForm, CreateBusinessForm } from "./business-form";
+import type { Business } from "./business-fields";
 
 export const metadata: Metadata = { title: "Dashboard · Business Platform" };
-
-type Business = { id: string; name: string; created_at: string; updated_at: string };
 
 export default function DashboardPage() {
   return (
@@ -86,7 +85,7 @@ async function BusinessSection({ accessToken }: { accessToken: string }) {
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           You haven&apos;t set up your business yet.
         </p>
-        <BusinessForm key="create" mode="create" />
+        <CreateBusinessForm key="create" />
       </>
     );
   }
@@ -96,7 +95,7 @@ async function BusinessSection({ accessToken }: { accessToken: string }) {
   return (
     <>
       <p className="text-xl font-medium">{result.data.name}</p>
-      <BusinessForm key="rename" mode="rename" currentName={result.data.name} />
+      <BusinessDetailsForm key="details" business={result.data} />
     </>
   );
 }

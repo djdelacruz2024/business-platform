@@ -51,7 +51,7 @@ business-platform/
 
 | | Frontend (`apps/web`) | Backend (`apps/api`) |
 |---|---|---|
-| Status | Implemented (sign-in, and a dashboard to create and rename your business) | Implemented (`/health`, plus `/me` and `/business` behind sign-in) |
+| Status | Implemented (sign-in, and a dashboard to create your business and edit its details) | Implemented (`/health`, plus `/me` and `/business` behind sign-in) |
 | Owns | Public business websites, the owner dashboard, all UI | Business logic, the API, AI workflows, server-side integrations |
 | Talks to | The backend API over HTTP; Supabase Auth for sign-in | The database (through Supabase's Data API, as the signed-in user, D-021), later Supabase Storage, AI model providers and Stripe |
 | Secrets | None beyond public keys | Holds server-side secrets (AI provider keys, database service credentials) |

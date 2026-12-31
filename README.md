@@ -6,7 +6,7 @@ An AI-powered website creation and business management platform for small busine
 
 > **Live demo:** [business-platform-mu.vercel.app](https://business-platform-mu.vercel.app). Sign up, confirm your email, and create your business from the dashboard. The backend verifies your account and stores the business in Postgres behind row-level security. The free backend sleeps when idle, so the first check can take about a minute.
 >
-> **Status:** Foundation. Owners can sign up, sign in, and create and rename their business from a protected dashboard. The dashboard calls the FastAPI backend, which reads and writes the database as the signed-in user. Websites come next.
+> **Status:** Phase 2, businesses and websites. Owners can sign up, sign in, and create their business and edit its details from a protected dashboard. The dashboard calls the FastAPI backend, which reads and writes the database as the signed-in user. Websites come next.
 >
 > Project documentation is in [`docs/`](docs/). Start with [`docs/CURRENT_TASK.md`](docs/CURRENT_TASK.md).
 
@@ -125,7 +125,7 @@ apps/web/
 │   │   ├── globals.css       # Tailwind import + theme variables
 │   │   ├── auth/             # Sign-up/sign-in form, Server Actions, email confirmation route
 │   │   ├── login/, signup/   # Sign-in and sign-up pages
-│   │   └── dashboard/        # Protected owner dashboard: create and rename your business
+│   │   └── dashboard/        # Protected owner dashboard: create your business and edit its details
 │   ├── lib/api.ts            # Calls the backend from the Next.js server with the user's token
 │   ├── lib/supabase/         # Supabase server client, settings and verified session
 │   └── proxy.ts              # Refreshes the session and guards /dashboard (Next.js 16's renamed middleware)
