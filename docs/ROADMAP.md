@@ -27,9 +27,10 @@ Phase 1 is complete.
 
 | # | Task | Status | Commit |
 |---|---|---|---|
-| P8 | Business details: type, description, phone, contact email and address, edited on the dashboard | **Done** | `feat: add business details` (PR) |
+| P8 | Business details: type, description, phone, contact email and address, edited on the dashboard | **Done** | `54cec33` (#10) |
+| P9 | AI website generation: a private draft written by Claude from the details, with a preview and a daily limit | **Done** | `feat: generate website drafts with AI` (PR) |
 
-Later Phase 2 tasks (AI website generation, review and publishing, public sites, image uploads) will each get their own brief.
+Later Phase 2 tasks (editing the draft, publishing, public sites, image uploads) will each get their own brief.
 
 ## Future product phases
 

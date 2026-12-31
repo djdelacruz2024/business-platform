@@ -2,7 +2,7 @@
  * A tiny in-memory stand-in for Supabase, used only by the browser tests.
  *
  * It covers just what the app calls: password sign-in, sign-out, the public signing keys and
- * the `businesses` table. Tokens are really signed (ES256), so the frontend and backend verify
+ * the `businesses`, `websites` and `website_generations` tables. Tokens are really signed (ES256), so the frontend and backend verify
  * them as usual. It only imitates row-level security, so it can't prove the real policies work.
  *
  * Any email signs in with PASSWORD, so each test can use its own new accounts.
@@ -26,6 +26,9 @@ type Reply = { status: number; body?: unknown };
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const userIds = new Map<string, string>(); // email -> user ID
 const businesses = new Map<string, Business>(); // owner ID -> business
+const websites = new Map<string, Record<string, unknown>>(); // business ID -> website
+const generations: { businessId: string; at: number }[] = [];
+const DAILY_LIMIT = 5; // Matches the migration's limit_website_generations().
 
 const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
@@ -116,6 +119,57 @@ function handleBusinesses(
   return { status: 405 };
 }
 
+/** The caller's own business ID, if the request names it (row-level security, imitated). */
+function ownBusinessId(userId: string, businessId: unknown): string | null {
+  const own = businesses.get(userId);
+  return own && own.id === businessId ? own.id : null;
+}
+
+/** websites: read, create and update the caller's own draft. */
+function handleWebsites(
+  method: string | undefined,
+  userId: string,
+  url: URL,
+  body: Record<string, unknown>,
+): Reply {
+  const filter = url.searchParams.get("business_id")?.replace(/^eq\./, "");
+  if (method === "GET") {
+    const id = ownBusinessId(userId, filter);
+    const website = id ? websites.get(id) : undefined;
+    return { status: 200, body: website ? [website] : [] };
+  }
+  if (method === "POST") {
+    const id = ownBusinessId(userId, body.business_id);
+    if (!id) return { status: 403, body: { code: "42501", message: "row-level security" } };
+    if (websites.has(id)) return { status: 409, body: { code: "23505" } };
+    const created = { ...body, id: randomUUID(), updated_at: new Date().toISOString() };
+    websites.set(id, created);
+    return { status: 201, body: [created] };
+  }
+  if (method === "PATCH") {
+    const id = ownBusinessId(userId, filter);
+    const website = id ? websites.get(id) : undefined;
+    if (!id || !website) return { status: 200, body: [] };
+    const updated = { ...website, ...body, updated_at: new Date().toISOString() };
+    websites.set(id, updated);
+    return { status: 200, body: [updated] };
+  }
+  return { status: 405 };
+}
+
+/** website_generations: log a generation, refusing past the daily limit like the trigger. */
+function handleGenerations(method: string | undefined, userId: string, body: Record<string, unknown>): Reply {
+  if (method !== "POST") return { status: 405 };
+  const id = ownBusinessId(userId, body.business_id);
+  if (!id) return { status: 403, body: { code: "42501", message: "row-level security" } };
+  const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  if (generations.filter((g) => g.businessId === id && g.at > dayAgo).length >= DAILY_LIMIT) {
+    return { status: 429, body: { code: "PT429", message: "Daily website generation limit reached." } };
+  }
+  generations.push({ businessId: id, at: Date.now() });
+  return { status: 201, body: [] };
+}
+
 async function handle(request: IncomingMessage): Promise<Reply> {
   const url = new URL(request.url ?? "/", ISSUER);
   const route = `${request.method} ${url.pathname}`;
@@ -147,6 +201,14 @@ async function handle(request: IncomingMessage): Promise<Reply> {
     const userId = userIdFrom(request);
     if (!userId) return { status: 401, body: { code: "42501", message: "permission denied" } };
     return handleBusinesses(request.method, userId, await readJson(request));
+  }
+  if (url.pathname === "/rest/v1/websites" || url.pathname === "/rest/v1/website_generations") {
+    const userId = userIdFrom(request);
+    if (!userId) return { status: 401, body: { code: "42501", message: "permission denied" } };
+    const body = await readJson(request);
+    return url.pathname.endsWith("websites")
+      ? handleWebsites(request.method, userId, url, body)
+      : handleGenerations(request.method, userId, body);
   }
 
   // Loud on purpose: the app started calling something this fake doesn't cover yet.

@@ -18,6 +18,9 @@ export async function apiRequest<T>(
   path: string,
   accessToken: string,
   body?: unknown,
+  // Generous by default: the free backend host sleeps when idle and takes ~1 minute to wake.
+  // The page shows a "Checking with the backend…" fallback meanwhile.
+  timeoutMs = 60_000,
 ): Promise<ApiResult<T>> {
   let response: Response;
   try {
@@ -29,9 +32,7 @@ export async function apiRequest<T>(
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
-      // Generous on purpose: the free backend host sleeps when idle and takes ~1 minute
-      // to wake. The page shows a "Checking with the backend…" fallback meanwhile.
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     return {

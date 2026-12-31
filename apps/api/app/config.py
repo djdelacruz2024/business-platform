@@ -18,6 +18,15 @@ class Settings(BaseSettings):
     # Supabase publishable key (sb_publishable_…). Public by design; identifies the project to
     # the Data API. Row-level security, not this key, decides what each request may access.
     supabase_publishable_key: str = ""
+    # Which AI writes website drafts: "anthropic" (the real model) or "fake" (fixed text, for
+    # tests and for trying the app without an API key). See app/website_writer.py.
+    ai_provider: str = "anthropic"
+    # Anthropic API key (sk-ant-…). Secret: only in .env locally and the host's settings.
+    # Left empty, the Anthropic SDK looks for credentials itself (ANTHROPIC_API_KEY in the
+    # environment, or a profile from `ant auth login`).
+    anthropic_api_key: str = ""
+    # The model that writes website drafts.
+    ai_model: str = "claude-opus-5-6"
 
     @property
     def supabase_issuer(self) -> str:

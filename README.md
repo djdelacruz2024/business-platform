@@ -148,10 +148,13 @@ Python project: `business-platform-api`, managed by uv.
 | Server | Uvicorn |
 | Configuration | pydantic-settings (environment variables or `apps/api/.env`) |
 | HTTP client | httpx (calls Supabase's Data API; also used by FastAPI's test client) |
+| AI | `anthropic` SDK: Claude writes website drafts |
 | Tests | pytest |
 | Linting and formatting | Ruff |
 
 Configuration: copy `apps/api/.env.example` to `apps/api/.env`. It sets `SUPABASE_URL`, so the backend can verify sign-in tokens, and `SUPABASE_PUBLISHABLE_KEY` (the same key as the frontend's), so it can reach the database as the signed-in user. Neither is a secret. `/health` and the tests work without them.
+
+Generating a website calls Claude, which needs Anthropic credentials and costs money per generation: either sign in once with the `ant` CLI (`ant auth login`), or put an API key in `ANTHROPIC_API_KEY` in `.env` (a secret: never commit it). To try the app without either, set `AI_PROVIDER=fake`, which writes fixed text.
 
 Run these from `apps/api`:
 
@@ -172,10 +175,12 @@ apps/api/
 │   ├── config.py         # Settings from environment variables
 │   ├── auth.py           # Verifies Supabase sign-in tokens (current_user dependency)
 │   ├── supabase_rest.py  # Calls Supabase's Data API with the user's token
+│   ├── website_writer.py # Writes website text with Claude (or a fake, for tests)
 │   └── routers/
 │       ├── health.py     # GET /health
 │       ├── me.py         # GET /me (requires sign-in)
-│       └── business.py   # GET, POST, PATCH /business (requires sign-in)
+│       ├── business.py   # GET, POST, PATCH /business (requires sign-in)
+│       └── website.py    # GET /business/website, POST /business/website/generate
 ├── tests/                # pytest tests
 ├── .env.example          # Configuration keys (copy to .env)
 └── pyproject.toml        # Dependencies, Ruff and pytest configuration

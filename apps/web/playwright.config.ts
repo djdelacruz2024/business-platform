@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Browser tests: the real frontend and backend against a fake Supabase (e2e/fake-supabase.mts).
- * No real database, emails or keys. Ports differ from the dev servers', so both can run at once.
+ * No real database, emails, AI or keys. Ports differ from the dev servers', so both can run at once.
  */
 const WEB_URL = "http://localhost:3100";
 const API_URL = "http://127.0.0.1:8100";
@@ -28,7 +28,8 @@ export default defineConfig({
       command: "uv run --locked uvicorn app.main:app --port 8100",
       cwd: "../api",
       url: `${API_URL}/health`,
-      env: { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: PUBLISHABLE_KEY },
+      // The fake AI writer: fixed text, no API key, no cost.
+      env: { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: PUBLISHABLE_KEY, AI_PROVIDER: "fake" },
     },
     {
       // A production build, as deployed. NEXT_PUBLIC_ values are baked in when building.

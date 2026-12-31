@@ -21,3 +21,7 @@ services:
         # for when a Blueprint is first created, so on an existing service add it by hand
         # under Environment in the Render dashboard.
         sync: false
+      - key: ANTHROPIC_API_KEY
+        # Secret: the key the backend uses to write website drafts with AI (P9). Add it by
+        # hand under Environment in the Render dashboard; never put it in this file.
+        sync: false
