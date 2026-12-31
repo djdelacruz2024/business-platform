@@ -21,7 +21,8 @@ services:
         # for when a Blueprint is first created, so on an existing service add it by hand
         # under Environment in the Render dashboard.
         sync: false
+      # AI for website drafts (D-026, D-027). The live service runs with AI_PROVIDER=fake,
+      # set in the Render dashboard, so it never calls Claude. For a demo with real Claude,
+      # remove that and add ANTHROPIC_API_KEY (secret) there instead. See docs/DEPLOYMENT.md.
       - key: ANTHROPIC_API_KEY
-        # Secret: the key the backend uses to write website drafts with AI (P9). Add it by
-        # hand under Environment in the Render dashboard; never put it in this file.
         sync: false

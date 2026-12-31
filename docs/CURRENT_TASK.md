@@ -14,7 +14,7 @@
 - **CI:** GitHub Actions runs all of the checks above on every pull request and every push to `main` (`.github/workflows/ci.yml`).
 - **Repository:** public on GitHub. `main` is protected for everyone, including admins, and changes reach it only through pull requests with all three CI jobs passing (see [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md)).
 - **Connected:** the dashboard calls the backend (`/me` and `/business`) from the Next.js server with the user's token. The backend passes that token on to the database, where row-level security applies.
-- **Live:** frontend at https://business-platform-mu.vercel.app (Vercel), backend at https://business-platform-api-t1k9.onrender.com (Render, free plan, sleeps when idle). Both redeploy automatically from `main`. See [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Live:** frontend at https://business-platform-mu.vercel.app (Vercel), backend at https://business-platform-api-t1k9.onrender.com (Render, free plan, sleeps when idle). Both redeploy automatically from `main`. The live backend writes placeholder website text (`AI_PROVIDER=fake`, D-027), so it never spends money on AI. See [DEPLOYMENT.md](DEPLOYMENT.md).
 - **Not set up yet:** editing and publishing the website, public sites, LangGraph, OpenAI. See the summary at the end of [ARCHITECTURE.md](ARCHITECTURE.md#not-yet-implemented-summary).
 
 ## Completed tasks
