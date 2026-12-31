@@ -12,7 +12,10 @@ const newEmail = () => `${randomUUID()}@example.com`;
 const emailInput = (page: Page) => page.getByRole("textbox", { name: "Email" });
 const passwordInput = (page: Page) => page.getByLabel("Password").filter({ visible: true });
 const createInput = (page: Page) => page.getByRole("textbox", { name: "Business name" });
-const renameInput = (page: Page) => page.getByRole("textbox", { name: "Rename your business" });
+// The create form and the details form both label their name box "Business name".
+const nameInput = createInput;
+const detailsInput = (page: Page, label: string) => page.getByRole("textbox", { name: label });
+const saveDetails = (page: Page) => page.getByRole("button", { name: "Save details" }).click();
 
 /** Fills in the sign-in form on the current page, without loading a new one. */
 async function submitSignIn(page: Page, email: string, password = PASSWORD) {
@@ -67,18 +70,65 @@ test("an expired confirmation link is explained", async ({ page }) => {
   await expect(page.getByText("That confirmation link is invalid or has expired.")).toBeVisible();
 });
 
-test("an owner creates and renames their business", async ({ page }) => {
+test("an owner creates a business and fills in its details", async ({ page }) => {
   await page.goto("/login");
   await signIn(page, newEmail());
   await createBusiness(page, "Bobs Burgers");
 
-  await renameInput(page).fill("Bobs Better Burgers");
-  await page.getByRole("button", { name: "Save name" }).click();
+  const details = {
+    "Business name": "Bobs Better Burgers",
+    "Type of business": "Restaurant",
+    "Short description": "Family burgers since 2010.",
+    Phone: "(915) 555-0123",
+    "Contact email": "hello@bobs.example",
+    Address: "123 Main St, El Paso, TX",
+  };
+  for (const [label, value] of Object.entries(details)) {
+    await detailsInput(page, label).fill(value);
+  }
+  await saveDetails(page);
+  await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
   await expect(page.getByText("Bobs Better Burgers", { exact: true })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText("Bobs Better Burgers", { exact: true })).toBeVisible();
-  await expect(renameInput(page)).toHaveValue("Bobs Better Burgers");
+  for (const [label, value] of Object.entries(details)) {
+    await expect(detailsInput(page, label)).toHaveValue(value);
+  }
+});
+
+test("clearing a detail removes it", async ({ page }) => {
+  await page.goto("/login");
+  await signIn(page, newEmail());
+  await createBusiness(page, "Bobs Burgers");
+  await detailsInput(page, "Phone").fill("915 555 0123");
+  await saveDetails(page);
+  await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
+
+  await detailsInput(page, "Phone").fill("");
+  await saveDetails(page);
+  await page.reload();
+
+  await expect(detailsInput(page, "Phone")).toHaveValue("");
+});
+
+test("an invalid email is refused and the form keeps what was typed", async ({ page }) => {
+  await page.goto("/login");
+  await signIn(page, newEmail());
+  await createBusiness(page, "Bobs Burgers");
+
+  await detailsInput(page, "Phone").fill("915 555 0123");
+  await detailsInput(page, "Contact email").fill("not-an-email");
+  await saveDetails(page);
+
+  await expect(page.getByText("Enter an email address like hello@example.com.")).toBeVisible();
+  await expect(detailsInput(page, "Contact email")).toHaveAccessibleDescription(
+    "Enter an email address like hello@example.com.",
+  );
+  await expect(detailsInput(page, "Phone")).toHaveValue("915 555 0123");
+  await expect(detailsInput(page, "Contact email")).toHaveValue("not-an-email");
+
+  await page.reload(); // Nothing was saved.
+  await expect(detailsInput(page, "Phone")).toHaveValue("");
 });
 
 test("a business name of only spaces is refused", async ({ page }) => {
@@ -112,17 +162,19 @@ test.describe("switching accounts in the same tab", () => {
     await expect(page.getByText("Bobs Burgers").filter({ visible: true })).toHaveCount(0);
   });
 
-  test("an unsaved rename doesn't carry over", async ({ page }) => {
+  test("unsaved edits don't carry over", async ({ page }) => {
     const alice = newEmail();
     await page.goto("/login");
     await signIn(page, alice);
     await createBusiness(page, "Alices Salon");
     await switchTo(page, newEmail());
     await createBusiness(page, "Bobs Burgers");
-    await renameInput(page).fill("Bobs secret plan");
+    await nameInput(page).fill("Bobs secret plan");
+    await detailsInput(page, "Phone").fill("915 555 0199");
     await switchTo(page, alice);
 
-    await expect(renameInput(page)).toHaveValue("Alices Salon");
+    await expect(nameInput(page)).toHaveValue("Alices Salon");
+    await expect(detailsInput(page, "Phone")).toHaveValue("");
   });
 
   test("the sign-in form is empty after signing out", async ({ page }) => {

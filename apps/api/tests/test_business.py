@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from app.auth import CurrentUser, current_user
 from app.config import Settings, get_settings
 from app.main import app
+from app.routers.business import DETAIL_FIELDS
 from app.supabase_rest import get_http_client
 
 SUPABASE_URL = "https://test-project.supabase.co"
@@ -48,7 +49,8 @@ class FakeDataApi:
         if request.method == "POST":
             if any(row["owner_id"] == owner for row in self.rows):
                 return httpx.Response(409, json={"code": "23505"})
-            row = {"id": str(uuid.uuid4()), "owner_id": owner, "created_at": now, **body}
+            row = {"id": str(uuid.uuid4()), "owner_id": owner, "created_at": now}
+            row |= dict.fromkeys(DETAIL_FIELDS) | body
             row["updated_at"] = now
             self.rows.append(row)
             return httpx.Response(201, json=[self._public(row)])
@@ -60,7 +62,7 @@ class FakeDataApi:
 
     @staticmethod
     def _public(row: dict) -> dict:
-        return {k: row[k] for k in ("id", "name", "created_at", "updated_at")}
+        return {k: row[k] for k in ("id", "name", *DETAIL_FIELDS, "created_at", "updated_at")}
 
 
 @pytest.fixture
@@ -166,3 +168,82 @@ def test_missing_publishable_key_returns_503(as_user) -> None:
     app.dependency_overrides[get_settings] = lambda: settings
 
     assert client.get("/business").status_code == 503
+
+
+DETAILS = {
+    "business_type": "Hair salon",
+    "description": "Family-run since 2010.",
+    "phone": "(915) 555-0123",
+    "contact_email": "hello@salon.example",
+    "address": "123 Main St, El Paso, TX",
+}
+
+
+def test_new_business_has_no_details(as_user) -> None:
+    created = as_user(ALICE).post("/business", json={"name": "Salon"}).json()
+
+    assert {field: created[field] for field in DETAIL_FIELDS} == dict.fromkeys(DETAIL_FIELDS)
+
+
+def test_details_are_saved_and_trimmed(as_user) -> None:
+    client = as_user(ALICE)
+    client.post("/business", json={"name": "Salon"})
+
+    padded = {field: f"  {value}  " for field, value in DETAILS.items()}
+    response = client.patch("/business", json=padded)
+
+    assert response.status_code == 200
+    saved = client.get("/business").json()
+    assert {field: saved[field] for field in DETAIL_FIELDS} == DETAILS
+
+
+def test_fields_left_out_stay_and_blank_fields_are_cleared(as_user) -> None:
+    client = as_user(ALICE)
+    client.post("/business", json={"name": "Salon"})
+    client.patch("/business", json=DETAILS)
+
+    updated = client.patch("/business", json={"phone": "   ", "address": ""}).json()
+
+    assert updated["phone"] is None
+    assert updated["address"] is None
+    assert updated["name"] == "Salon"
+    assert updated["business_type"] == "Hair salon"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"business_type": "x" * 61},
+        {"description": "x" * 501},
+        {"phone": "call me"},
+        {"phone": "555-12"},  # Fewer than 7 digits.
+        {"phone": "1" * 31},
+        {"contact_email": "not-an-email"},
+        {"contact_email": "two@@example.com"},
+        {"address": "x" * 201},
+        {"name": None},  # A business can't lose its name.
+        {},  # Nothing to update.
+    ],
+)
+def test_invalid_details_are_rejected(as_user, fake_db: FakeDataApi, change: dict) -> None:
+    client = as_user(ALICE)
+    client.post("/business", json={"name": "Salon"})
+
+    assert client.patch("/business", json=change).status_code == 422
+    assert fake_db.requests[-1].method == "POST"  # Nothing reached the database.
+
+
+def test_only_known_fields_are_sent_on_update(as_user, fake_db: FakeDataApi) -> None:
+    client = as_user(ALICE)
+    client.post("/business", json={"name": "Salon"})
+
+    client.patch("/business", json={"phone": "915 555 0123", "owner_id": "bob-id", "id": "x"})
+
+    assert json.loads(fake_db.requests[-1].content) == {"phone": "915 555 0123"}
+
+
+def test_owners_cannot_change_each_others_details(as_user) -> None:
+    as_user(ALICE).post("/business", json={"name": "Alice's Salon"})
+
+    assert as_user(BOB).patch("/business", json=DETAILS).status_code == 404
+    assert as_user(ALICE).get("/business").json()["phone"] is None

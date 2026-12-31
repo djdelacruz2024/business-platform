@@ -50,13 +50,18 @@ All tables live in the `public` schema. The apps reach them only through the bac
 
 ### `businesses`
 
-One row per owner (D-022). Created by [`20261219191910_create_businesses.sql`](../supabase/migrations/20261219191910_create_businesses.sql).
+One row per owner (D-022). Created by [`20261219191910_create_businesses.sql`](../supabase/migrations/20261219191910_create_businesses.sql). The details columns come from [`20261229003100_add_business_details.sql`](../supabase/migrations/20261229003100_add_business_details.sql) (D-025).
 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | `uuid` | Primary key, `gen_random_uuid()` |
 | `owner_id` | `uuid` | Defaults to `auth.uid()`. References `auth.users`, deleted with the user. **Unique**: one business per owner |
 | `name` | `text` | 1 to 100 characters after trimming (check constraint) |
+| `business_type` | `text`, optional | 1 to 60 characters after trimming, e.g. "Hair salon" |
+| `description` | `text`, optional | 1 to 500 characters after trimming |
+| `phone` | `text`, optional | Up to 30 characters: digits, spaces and `+ ( ) . -`, with at least 7 digits. Public |
+| `contact_email` | `text`, optional | Up to 254 characters, shaped like `name@domain.tld`. Public, and not the owner's sign-in email |
+| `address` | `text`, optional | One line, 1 to 200 characters after trimming |
 | `created_at` | `timestamptz` | `now()` |
 | `updated_at` | `timestamptz` | `now()`, kept current by the `businesses_set_updated_at` trigger |
 
@@ -71,7 +76,8 @@ Row-level security is on. The policies apply to the `authenticated` role only:
 
 Privileges, on top of the policies:
 - `anon` has none.
-- `authenticated` can select, and can insert or update **only `name`**. `id`, `owner_id` and the timestamps come from defaults and the trigger.
+- `authenticated` can select. It can insert **only `name`**, and update only `name` and the five details columns. `id`, `owner_id` and the timestamps come from defaults and the trigger.
+- Optional columns hold null when empty, never an empty string: the backend turns blank text into null, and the check constraints refuse blank strings.
 - The trigger function `public.set_updated_at()` isn't executable by `anon` or `authenticated`.
 
 Checked on the hosted project with only the publishable key (no user token): select and insert both return "permission denied for table businesses".
@@ -90,12 +96,13 @@ Every schema change is a SQL migration file committed through a pull request. Do
    - Every table that holds a business's data carries the owning business's ID (see "Security and tenant isolation" in [ARCHITECTURE.md](ARCHITECTURE.md)).
    - Write forward only. Never edit a migration that has already been applied. Add a new one instead.
 3. **Review** it in the pull request, like any other change.
-4. **Preview, then apply** to the hosted project, after the PR is approved for merge:
+4. **Preview, then apply** to the hosted project, with explicit approval: either once the PR is approved for merge, or earlier if the change has to be tested locally first (local development uses the hosted database). Only apply early when the migration is safe for the code already deployed, such as adding nullable columns:
    ```bash
    pnpm exec supabase db push --remote --dry-run   # shows what would be applied
    pnpm exec supabase db push --remote             # applies it
    ```
    `db push` targets a *local* database unless `--remote` is given. Applying changes to the hosted database needs explicit approval, just like merging.
+   If it stops at "Initialising login role..." with a connection timeout, nothing was applied. The database was slow to answer; wait a few minutes and run it again.
 5. **Check:**
    ```bash
    pnpm exec supabase migration list --remote      # Local and Remote columns should match

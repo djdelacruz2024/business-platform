@@ -284,6 +284,28 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
   - Caching the browser was considered and rejected, because it wouldn't speed up the slow part.
   - The limit stops a stuck job holding up a PR for GitHub's default of 6 hours.
 
+## D-025 · Business details: five optional fields, edited with the name
+
+- **Date:** 2026-12-29 (P8) · **Status:** Approved, implemented
+- **Decision:**
+  - `businesses` gains five optional text columns, from the product spec's "describe the business" step:
+    - `business_type`
+    - `description`
+    - `phone`
+    - `contact_email`
+    - `address` (one line)
+  - Their limits are enforced in the backend (pydantic) and again by database check constraints. DATABASE.md has the details.
+  - Blank means "no value" and is stored as null. In `PATCH /business`, a field left out stays as it is, and a blank field is cleared. An empty request or a null name gets 422.
+  - Owners can update the new columns on their own row through a column grant. Creating a business still sets only the name.
+  - The dashboard's rename box becomes one "Business details" form, with the name and the five fields and a single Save button. After a refused save, the form keeps what was typed and shows a message under each refused field. The rules stay in the backend; the frontend only maps the refused field names to friendly messages.
+- **Reasoning:**
+  - **Services and hours are left for Phase 3.** Bookings need them structured, with prices, durations and weekly schedules, so plain text now would have to be redone.
+  - **Logos and photos** wait for image uploads.
+  - **One address line** is enough to show on a website. Splitting it can come with maps or search.
+  - **Phone and email are checked loosely.** A strict check would refuse real-world formats, and a library for it (such as `email-validator`) would be a new dependency.
+  - **Phone and email are public contact details**, shown on the website later, and the form says so. They're separate from the owner's sign-in email.
+- **Applying:** the migration only adds nullable columns, so it's safe to apply before the new code is deployed. It was applied to `business-platform-dev` with `db push` on 2026-12-30, before the PR, with approval, so the new form could be tested locally against the hosted database (there's no separate local database). Checked afterwards: the columns exist and signed-out visitors are still refused.
+
 ---
 
 ## Known compatibility considerations

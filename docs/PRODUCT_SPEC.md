@@ -2,7 +2,7 @@
 
 What the product is and who it is for. For how it is built, see [ARCHITECTURE.md](ARCHITECTURE.md). For build order, see [ROADMAP.md](ROADMAP.md).
 
-> **Status:** Nothing in this document is built yet. The repository holds a placeholder homepage and an empty backend project. This describes the intended product, and the details of each capability are still to be designed.
+> **Status:** This describes the intended product. So far, owners can sign up, sign in and describe their business: its name, type, description, phone, contact email and address. Everything else here is still to be built, and the details of each capability are still to be designed. For progress, see [ROADMAP.md](ROADMAP.md).
 
 ## Vision
 

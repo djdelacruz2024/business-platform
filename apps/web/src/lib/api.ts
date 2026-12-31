@@ -10,7 +10,8 @@ function apiUrl() {
 
 export type ApiResult<T> =
   | { ok: true; status: number; data: T }
-  | { ok: false; status: number; error: string };
+  // `fields`: for a 422, the request fields the backend refused.
+  | { ok: false; status: number; error: string; fields?: string[] };
 
 export async function apiRequest<T>(
   method: "GET" | "POST" | "PATCH",
@@ -41,17 +42,26 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok) {
-    const detail = await response
+    const detail: unknown = await response
       .json()
-      .then((json: { detail?: unknown }) => (typeof json.detail === "string" ? json.detail : null))
+      .then((json: { detail?: unknown }) => json.detail)
       .catch(() => null);
     return {
       ok: false,
       status: response.status,
-      error: detail ?? `The backend returned ${response.status} for ${path}.`,
+      error: typeof detail === "string" ? detail : `The backend returned ${response.status} for ${path}.`,
+      fields: refusedFields(detail),
     };
   }
   return { ok: true, status: response.status, data: (await response.json()) as T };
+}
+
+/** FastAPI's validation errors look like [{ loc: ["body", "phone"], msg: "…" }, …]. */
+function refusedFields(detail: unknown): string[] | undefined {
+  if (!Array.isArray(detail)) return undefined;
+  return detail
+    .map((item: { loc?: unknown[] }) => item?.loc?.[1])
+    .filter((field): field is string => typeof field === "string");
 }
 
 export function apiGet<T>(path: string, accessToken: string) {
