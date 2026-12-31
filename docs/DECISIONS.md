@@ -332,6 +332,17 @@ Format: **ID · title**, then date, status, the decision and its reasoning. Date
 
 ---
 
+## D-027 · The live site uses the fake AI writer
+
+- **Date:** 2026-12-31 (after P9) · **Status:** Approved, in effect
+- **Decision:** the live backend on Render runs with `AI_PROVIDER=fake` and no `ANTHROPIC_API_KEY`. **Generate website** there writes the fixed placeholder text from `FakeWriter`. Real Claude runs locally, and on the live site only temporarily, for a demo (DEPLOYMENT.md has the steps).
+- **Reasoning:**
+  - **Cost control.** The site is public and anyone can sign up. The daily limit is per business, so many accounts could still spend real money. With the fake writer, the live site costs nothing.
+  - **The feature still works end to end** on the live site (the button, the database limit, the draft, the preview), so it can be shown without a key.
+  - **It's a setting, not code.** Switching to real Claude needs no deploy of new code, just a change on Render's Environment page.
+
+---
+
 ## Known compatibility considerations
 
 ### ESLint 10 peer dependency warnings

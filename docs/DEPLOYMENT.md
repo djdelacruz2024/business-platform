@@ -40,13 +40,23 @@ Browser ──► Vercel (Next.js) ──server-to-server, Bearer token──►
 | Render | `SUPABASE_URL` | `https://tjwnkuhpxgrhdxszfesp.supabase.co` | No |
 | Render | `SUPABASE_PUBLISHABLE_KEY` (**no** `NEXT_PUBLIC_` prefix) | The same publishable key as Vercel's | No (public by design), but kept out of the repository |
 | Render | `ENVIRONMENT` | `production` (set in `render.yaml`) | No |
-| Render | `ANTHROPIC_API_KEY` | An Anthropic API key (`sk-ant-…`) from platform.claude.com | **Yes**. Only in the Render dashboard |
+| Render | `AI_PROVIDER` | `fake`: the live site writes placeholder text and never calls Claude (D-027). Set in the dashboard | No |
+| Render | `ANTHROPIC_API_KEY` | **Not set** while `AI_PROVIDER=fake`. Only for a demo with real Claude (see below) | **Yes**. Only in the Render dashboard |
 | Supabase | Site URL | `https://business-platform-mu.vercel.app` | — |
 | Supabase | Redirect URLs | `https://business-platform-mu.vercel.app/auth/confirm` and `http://localhost:3000/auth/confirm` | — |
 
-The one secret is `ANTHROPIC_API_KEY`, used only by the backend to write website drafts (D-026). For the database, the backend uses the publishable key plus each user's own token, so row-level security applies to every query (D-021).
+No secrets are set on the live services. For the database, the backend uses the publishable key plus each user's own token, so row-level security applies to every query (D-021).
 
-On a service created before P9, Render doesn't ask for `ANTHROPIC_API_KEY`: add it under the service's **Environment** page. Without it, generating a website fails with "The website couldn't be written this time", and the reason shows in Render's logs. Every generation is billed to the Anthropic account; the database limits each business to five a day.
+### AI on the live site
+
+The live backend runs with `AI_PROVIDER=fake` (D-027): **Generate website** writes fixed placeholder text from the business details, so anyone who signs up can try it without costing anything. Real Claude runs only locally, with a key in `apps/api/.env`.
+
+To demo real Claude on the live site:
+1. In the Render dashboard, open the service's **Environment** page.
+2. Delete `AI_PROVIDER` (the default is `anthropic`) and add `ANTHROPIC_API_KEY` with a key from platform.claude.com. Save, and wait for the redeploy.
+3. Afterwards, switch back: delete `ANTHROPIC_API_KEY` and add `AI_PROVIDER=fake` again.
+
+While the key is set, every generation is billed to the Anthropic account. The database limits each business to five a day, but anyone can sign up, so keep the account on prepaid credit with auto-reload off. Without a key and without `AI_PROVIDER=fake`, generating fails with "The website couldn't be written this time", and the reason shows in Render's logs.
 
 ## First-time setup
 
